@@ -288,20 +288,22 @@ document
     pre.after(button);
     copy(button, pre);
   });
-const managers =
-  document.querySelectorAll<HTMLButtonElement>(".managers button");
-managers.forEach(
-  (btn) =>
-    (btn.onclick = () => {
-      managers.forEach((b) =>
-        b.setAttribute("aria-pressed", String(b === btn)),
-      );
-      const manager = btn.innerText.toLowerCase();
-      el("command").textContent =
-        manager +
-        (manager === "npm" ? " install " : " add ") +
-        document
-          .querySelector<HTMLAnchorElement>("#install a[download]")!
-          .getAttribute("href")!;
-    }),
-);
+const managers = document.querySelectorAll<HTMLButtonElement>(".managers button");
+let installTarget = el("command").textContent!.split(" ").at(-1)!;
+function selectManager(btn: HTMLButtonElement) {
+  managers.forEach(b => b.setAttribute("aria-pressed", String(b === btn)));
+  const manager = btn.innerText.toLowerCase();
+  el("command").textContent = manager + (manager === "npm" ? " install " : " add ") + installTarget;
+}
+managers.forEach(btn => btn.onclick = () => selectManager(btn));
+if (location.origin === "https://spirket.github.io") {
+  fetch("/npm-packages.json").then(res => res.json()).then(packages => {
+    if (!packages.includes("@spirket/datewheel")) return;
+    installTarget = "@spirket/datewheel";
+    const link = document.createElement("a");
+    link.href = "https://www.npmjs.com/package/" + installTarget;
+    link.textContent = installTarget + " on npm ↗";
+    el("source").replaceChildren(link);
+    selectManager(document.querySelector<HTMLButtonElement>('.managers [aria-pressed=true]')!);
+  }).catch(() => { /* Keep the direct download when offline. */ });
+}
