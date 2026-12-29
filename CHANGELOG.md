@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.2.3
+
+- Add a visual guide to variants and themes, with direct links to npm and the playground.
+- Match Jalali previews to Persian by default while respecting language and direction overrides.
+
 ## 0.2.2
 
 - Link directly to the npm package and show installation commands for npm, pnpm, Yarn and Bun.

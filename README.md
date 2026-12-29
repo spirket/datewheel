@@ -13,6 +13,8 @@ Select a date, time or range with a calendar grid or scrolling wheels. Display J
 
 ![Full adapter size](https://img.shields.io/badge/gzip-under%2015%20KiB-14694b)
 
+[![Light date range calendar and dark date and time wheels](https://spirket.github.io/package-media/datewheel-variants.png)](https://spirket.github.io/datewheel/#play)
+
 ## Getting started
 
 Install `@spirket/datewheel` with your preferred package manager.
