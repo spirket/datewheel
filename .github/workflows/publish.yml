@@ -2,14 +2,10 @@ name: Publish Datewheel
 on:
   push:
     tags: ['v*.*.*']
-    branches: [main]
-env:
-  RELEASE_TAG: ${{ github.ref_type == 'tag' && github.ref_name || 'v0.2.3' }}
 permissions:
   contents: read
 jobs:
   build:
-    if: github.ref_type == 'tag' || (github.event.before == '1ba3049e8239c5587312ce08db95613dee6bd343' && github.event.head_commit.message == 'Release v0.2.3')
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -20,8 +16,8 @@ jobs:
           node-version: 24
       - name: Validate release tag
         run: |
-          [[ "$RELEASE_TAG" =~ ^v(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)$ ]] || exit 1
-          npm pkg set version="${RELEASE_TAG#v}"
+          [[ "$GITHUB_REF_NAME" =~ ^v(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)$ ]] || exit 1
+          npm pkg set version="${GITHUB_REF_NAME#v}"
       - run: npm ci --ignore-scripts
       - run: npm test
       - run: npm run size
@@ -61,4 +57,4 @@ jobs:
       - name: Attach the published archive to the GitHub release
         env:
           GH_TOKEN: ${{ github.token }}
-        run: gh release create "$RELEASE_TAG" release.tgz --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --generate-notes
+        run: gh release create "$GITHUB_REF_NAME" release.tgz --repo "$GITHUB_REPOSITORY" --verify-tag --generate-notes
