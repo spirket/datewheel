@@ -4,7 +4,7 @@
 
 Select a date, time or range with a calendar grid or scrolling wheels. Display Jalali dates while sending Gregorian values to your API. Keep the display time zone separate from the output zone.
 
-[Playground](https://spirket.github.io/datewheel/#play) · [Documentation](https://spirket.github.io/datewheel/#docs) · [Source](https://github.com/spirket/datewheel) · [Changelog](https://github.com/spirket/datewheel/blob/main/CHANGELOG.md) · [Issues](https://github.com/spirket/datewheel/issues)
+[Website](https://spirket.github.io/datewheel/) · [npm](https://www.npmjs.com/package/@spirket/datewheel) · [Playground](https://spirket.github.io/datewheel/#play) · [Documentation](https://spirket.github.io/datewheel/#docs) · [Source](https://github.com/spirket/datewheel) · [Changelog](https://github.com/spirket/datewheel/blob/main/CHANGELOG.md) · [Issues](https://github.com/spirket/datewheel/issues)
 
 [![Tests](https://github.com/spirket/datewheel/actions/workflows/ci.yml/badge.svg)](https://github.com/spirket/datewheel/actions/workflows/ci.yml)
 [![License](https://img.shields.io/badge/license-MIT-14694b)](https://github.com/spirket/datewheel/blob/main/LICENSE)
@@ -90,7 +90,7 @@ For an overnight interval use datetime-range with the next day's date.
   Invalid configuration or malformed model values throw. Invalid typed selections and reversed intervals disable confirmation.
 - `minuteStep` must be a positive divisor of 60. Input minutes must match it.
   `hourCycle` supports 12 and 24. Today/Now uses the device clock.
-- `locale` defaults to en. Bundled labels cover en, fa, ar, de, fr, es, tr, zh, ja and th.
+- `locale` defaults to en. The playground sets `locale="fa"` for Jalali in Automatic mode. An explicit language or direction takes priority. Bundled labels cover en, fa, ar, de, fr, es, tr, zh, ja and th.
   Override individual strings with `messages`. RTL defaults for fa and ar. Set `direction` to rtl or ltr to override.
 - Changes stay in a draft until confirmation. Escape or × restores the provided value
   and emits onCancel (Vue cancel). The host controls visibility. A missing value starts at the current date/time within bounds.

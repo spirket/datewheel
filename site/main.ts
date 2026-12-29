@@ -47,7 +47,7 @@ function add(name: string, choices: string[]) {
   label.textContent = name;
   const field = document.createElement("select");
   for (const choice of choices) {
-    const title = name === "Locale" ? languages.of(choice) : labels[choice];
+    const title = name === "Locale" && choice !== "auto" ? languages.of(choice) : labels[choice];
     field.add(new Option(title ?? choice, choice));
   }
   field.setAttribute("aria-label", name);
@@ -69,7 +69,7 @@ add("Presentation", ["inline", "bottom-sheet", "popover", "responsive"]);
 group = "localization";
 add("Display calendar", calendars);
 add("Output calendar", calendars);
-add("Locale", ["en", "fa", "ar", "de", "fr", "es", "tr", "zh", "ja", "th"]);
+add("Locale", ["auto", "en", "fa", "ar", "de", "fr", "es", "tr", "zh", "ja", "th"]);
 add("Direction", ["auto", "ltr", "rtl"]);
 add("Date format", ["yyyy-MM-dd", "yyyy/MM/dd", "dd/MM/yyyy", "MM/dd/yyyy"]);
 group = "zone-fields";
@@ -145,6 +145,12 @@ function render() {
   el("custom").querySelector("summary")!.textContent = time
     ? "Icons"
     : "Icons & day rules";
+  const display = get("Display calendar") as CalendarId;
+  const automatic = !time && display === "persian" ? "fa" : "en";
+  const locale = get("Locale") === "auto" ? automatic : get("Locale");
+  controls.Locale.options[0].text = "Automatic · " + languages.of(automatic);
+  controls.Direction.options[0].text =
+    "Automatic · " + (["fa", "ar"].includes(locale) ? "RTL" : "LTR");
   const opts: Options = {
     ...(checked("icons") && {
       icons: {
@@ -169,13 +175,13 @@ function render() {
     mode,
     ...(time || get("View") === "Wheel" ? wheelAppearance : calendarAppearance),
     presentation: get("Presentation") as Options["presentation"],
-    locale: get("Locale"),
+    locale,
     direction:
       get("Direction") === "auto"
         ? undefined
         : (get("Direction") as Options["direction"]),
     ...(!time && {
-      displayCalendar: get("Display calendar") as CalendarId,
+      displayCalendar: display,
       outputCalendar: get("Output calendar") as CalendarId,
       displayFormat: get("Date format") as Options["displayFormat"],
     }),
