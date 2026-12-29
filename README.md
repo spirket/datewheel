@@ -74,13 +74,12 @@ import { calendarControls } from '@spirket/datewheel/controls'
 import '@spirket/datewheel/controls.css'
 
 const controls = calendarControls({
-  months: 2,
   quickJump: true,
   presets: [{ label: 'Last 7 days', days: 7 }, { label: 'Last 30 days', days: 30 }],
 })
 ```
 
-Pass `controls={controls}` in React or `:controls="controls"` in Vue. Set `variant="calendar"` for two consecutive months and direct month/year navigation. Narrow panels stack the months. Navigation leaves the draft unchanged.
+Pass `controls={controls}` in React or `:controls="controls"` in Vue. Set `variant="calendar"` to show one month at a time. Use the previous and next arrows or jump directly to a month and year. Navigation leaves the draft unchanged.
 
 Presets work with date-range and datetime-range on grids and wheels. Each positive integer counts calendar days including today. Both endpoints use the current display time rounded down to the minute step. Supply your own localized labels. Confirmation still checks bounds, disabled days and time zones. The Lite adapter omits controls.
 

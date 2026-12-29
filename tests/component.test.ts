@@ -439,7 +439,7 @@ test("React Hook Form and vee-validate receive confirmed values and touched stat
   const { DateWheel: VueWheel } = await import("../dist/vue.js");
   const { hookFormField, veeField } = await import("../dist/forms.js");
   const { calendarControls } = await import("../dist/controls.js");
-  const controls = calendarControls({ months: 2, quickJump: true });
+  const controls = calendarControls({ quickJump: true });
   const host = create();
   const initial = "2026-12-10";
   let state: () => [string, boolean];
@@ -475,8 +475,9 @@ test("React Hook Form and vee-validate receive confirmed values and touched stat
         });
     if (react) flushSync(() => react.render(createElement(Field)));
     else vue!.mount(host);
-    assert.equal(host.querySelectorAll(".sdw-grid").length, 2);
-    host.querySelector<HTMLButtonElement>('[data-key="secondday3"]')!.click();
+    assert.equal(host.querySelectorAll(".sdw-grid").length, 1);
+    host.querySelector<HTMLButtonElement>('[data-key="next"]')!.click();
+    host.querySelector<HTMLButtonElement>('[data-key="day3"]')!.click();
     assert.deepEqual(state!(), [initial, false]);
     click(host, "confirm");
     await nextTick();

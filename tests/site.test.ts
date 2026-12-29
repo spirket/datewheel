@@ -42,20 +42,28 @@ test("site, calendar navigation, range, modal surfaces and touch", async () => {
       ).toHaveCount(0);
       await choose("Presentation", "inline");
       await choose("Display calendar", "gregory");
-      await page.locator("#pair").check();
       await page.locator("#jump").check();
       await page.locator("#presets").check();
-      await expect(host.locator(".sdw-grid")).toHaveCount(2);
+      await expect(host.locator(".sdw-grid")).toHaveCount(1);
       await host.locator("select").selectOption({ index: 11 });
-      await expect(host.locator(".sdw-nav strong")).toContainText(
-        "January 2027",
+      await expect(host.locator(".sdw-days")).toHaveAttribute(
+        "aria-label",
+        "December 2026",
       );
       const year = host.locator('[data-key="jumpYear"]');
       await year.fill("2030");
       await year.press("Enter");
-      await expect(host.locator(".sdw-nav strong")).toContainText(
+      await host.locator('[data-key="next"]').click();
+      await expect(host.locator(".sdw-days")).toHaveAttribute(
+        "aria-label",
         "January 2031",
       );
+      await host.locator('[data-key="prev"]').click();
+      await expect(host.locator(".sdw-days")).toHaveAttribute(
+        "aria-label",
+        "December 2030",
+      );
+      await expect(host.locator(".sdw-grid")).toHaveCount(1);
       await host.getByText("Last 7 days").click();
       await expect(host.locator(".sdw-length")).toHaveText("7 days");
       await expect(page.locator("#snippet")).toContainText("calendarControls(");

@@ -4,12 +4,12 @@ on:
     tags: ['v*.*.*']
     branches: [main]
 env:
-  RELEASE_TAG: ${{ github.ref_type == 'tag' && github.ref_name || 'v0.3.0' }}
+  RELEASE_TAG: ${{ github.ref_type == 'tag' && github.ref_name || 'v0.3.1' }}
 permissions:
   contents: read
 jobs:
   build:
-    if: github.ref_type == 'tag' || (github.event.before == '47d5f17217127e86c493b06e8c319e4ee5b2ac92' && github.event.head_commit.message == 'Release v0.3.0')
+    if: github.ref_type == 'tag' || (github.event.before == 'a8ec9ee3b9ad0880f36ee6a102305fab3374c214' && github.event.head_commit.message == 'Release v0.3.1')
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4

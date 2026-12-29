@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.3.1
+
+- Show a single month with previous and next arrows. Keep optional month and year controls and range presets. Remove the two-month option.
+
 ## 0.3.0
 
 - Add optional two-month calendars, month/year navigation, inclusive presets, React Hook Form and vee-validate bindings.

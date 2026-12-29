@@ -438,7 +438,7 @@ export function mount(host: HTMLElement, props: Props, extra?: Extras) {
               page = next;
               render(focus);
             },
-            select: (next, anchor) => {
+            select: (next) => {
               if (
                 index === 1 &&
                 serialize(next, "date") < serialize(draft[0], "date")
@@ -454,8 +454,8 @@ export function mount(host: HTMLElement, props: Props, extra?: Extras) {
                   draft[1] = { ...next };
                 index = 1;
               }
-              page = anchor ?? next;
-              render(anchor ? undefined : next.day);
+              page = next;
+              render(next.day);
             },
           }),
         );

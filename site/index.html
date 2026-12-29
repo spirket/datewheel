@@ -50,7 +50,6 @@
 </div></fieldset>
 </div>
 <div class="options" id="features">
-<label><input type="checkbox" id="pair">Two months</label>
 <label><input type="checkbox" id="jump">Jump to month &amp; year</label>
 <label><input type="checkbox" id="presets">Range presets</label>
 </div>
@@ -126,12 +125,11 @@ datetime-range   ['2025-03-21T09:00', '2025-03-22T11:00']</pre>
 <article id="shortcuts"><h3>Range shortcuts and calendar navigation</h3>
 <pre tabindex="0">import { calendarControls } from '@spirket/datewheel/controls'</pre>
 <p>const controls = calendarControls({
-  months: 2,
   quickJump: true,
   presets: [{ label: 'Last 7 days', days: 7 }, { label: 'Last 30 days', days: 30 }],
 })
 ```</p>
-<p>Pass <code>controls={controls}</code> in React or <code>:controls="controls"</code> in Vue. Set <code>variant="calendar"</code> for two consecutive months and direct month/year navigation. Narrow panels stack the months. Navigation leaves the draft unchanged.</p>
+<p>Pass <code>controls={controls}</code> in React or <code>:controls="controls"</code> in Vue. Set <code>variant="calendar"</code> to show one month at a time. Use the previous and next arrows or jump directly to a month and year. Navigation leaves the draft unchanged.</p>
 <p>Presets work with date-range and datetime-range on grids and wheels. Each positive integer counts calendar days including today. Both endpoints use the current display time rounded down to the minute step. Supply your own localized labels. Confirmation still checks bounds, disabled days and time zones. The Lite adapter omits controls.</p>
 </article>
 <article id="forms"><h3>Form bindings</h3>

@@ -13,12 +13,9 @@ export interface MonthOptions {
   max?: string;
   today: string;
   navigate: (month: Fields, focus?: number) => void;
-  select: (date: Fields, anchor?: Fields) => void;
+  select: (date: Fields) => void;
 }
 export function calendarGrid(o: MonthOptions) {
-  return o.custom.controls?.grid(o, month) ?? month(o);
-}
-function month(o: MonthOptions) {
   const first = dateOf({ ...o.page, day: 1 }, o.calendar);
   const count = first.calendar.getDaysInMonth(first);
   const format = (options: Intl.DateTimeFormatOptions) =>
@@ -63,6 +60,7 @@ function month(o: MonthOptions) {
     return b;
   }
   nav.append(arrow(-1), caption, arrow(1));
+  o.custom.controls?.navigation(o, caption);
   const grid = document.createElement("div");
   grid.className = "sdw-days";
   grid.setAttribute("role", "group");

@@ -169,15 +169,13 @@ function render() {
     "Auto · " + (["fa", "ar"].includes(locale) ? "RTL" : "LTR");
   const period = !time && mode.endsWith("range");
   el("features").hidden = !grid && !period;
-  for (const id of ["pair", "jump"]) el(id).parentElement!.hidden = !grid;
+  el("jump").parentElement!.hidden = !grid;
   el("presets").parentElement!.hidden = !period;
-  const dual = grid && checked("pair");
   const jump = grid && checked("jump");
   const presets = period && checked("presets");
   const opts: Options = {
-    ...((dual || jump || presets) && {
+    ...((jump || presets) && {
       controls: calendarControls({
-        ...(dual && { months: 2 }),
         ...(jump && { quickJump: true }),
         ...(presets && {
           presets: [7, 30].map((days) => ({
