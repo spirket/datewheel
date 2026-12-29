@@ -22,11 +22,9 @@ export function vueAdapter(extra?: typeof import("./extras.js")) {
         onChange: (v: Value) => emit("update:modelValue", v),
         onCancel: () => emit("cancel"),
       });
-      let cleanup: (() => void) | undefined;
-      onBeforeUnmount(() => cleanup?.());
       onMounted(() => {
         const update = mount(root.value!, read(), extra);
-        cleanup = update.destroy;
+        onBeforeUnmount(update.destroy);
         watch(read, update, { deep: true });
       });
       return () => h("div", { ref: root });

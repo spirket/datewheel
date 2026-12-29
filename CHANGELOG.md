@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.3.0
+
+- Add optional two-month calendars, month/year navigation, inclusive presets, React Hook Form and vee-validate bindings.
+
 ## 0.2.3
 
 - Add a visual guide to variants and themes, with direct links to npm and the playground.

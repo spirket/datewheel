@@ -42,13 +42,34 @@ test("site, calendar navigation, range, modal surfaces and touch", async () => {
       ).toHaveCount(0);
       await choose("Presentation", "inline");
       await choose("Display calendar", "gregory");
+      await page.locator("#pair").check();
+      await page.locator("#jump").check();
+      await page.locator("#presets").check();
+      await expect(host.locator(".sdw-grid")).toHaveCount(2);
+      await host.locator("select").selectOption({ index: 11 });
+      await expect(host.locator(".sdw-nav strong")).toContainText(
+        "January 2027",
+      );
+      const year = host.locator('[data-key="jumpYear"]');
+      await year.fill("2030");
+      await year.press("Enter");
+      await expect(host.locator(".sdw-nav strong")).toContainText(
+        "January 2031",
+      );
+      await host.getByText("Last 7 days").click();
+      await expect(host.locator(".sdw-length")).toHaveText("7 days");
+      await expect(page.locator("#snippet")).toContainText("calendarControls(");
+      await page.locator("#reset").click();
+      await choose("Framework", framework);
       await choose("Locale", "auto");
       await choose("Display calendar", "persian");
       const panel = host.locator(".sdw-panel");
       await expect(panel).toHaveAttribute("lang", "fa");
       await expect(panel).toHaveAttribute("dir", "rtl");
       await expect(page.locator("#snippet")).toContainText('"locale": "fa"');
-      await expect(page.getByLabel("Output calendar", { exact: true })).toHaveValue("gregory");
+      await expect(
+        page.getByLabel("Output calendar", { exact: true }),
+      ).toHaveValue("gregory");
       await choose("Locale", "en");
       await expect(panel).toHaveAttribute("dir", "ltr");
       await choose("Display calendar", "gregory");

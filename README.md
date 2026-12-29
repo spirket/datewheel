@@ -67,6 +67,59 @@ const period = ref<Value>(['2025-03-21T09:00', '2025-03-23T18:30'])
 </template>
 ```
 
+## Range shortcuts and calendar navigation
+
+```ts
+import { calendarControls } from '@spirket/datewheel/controls'
+import '@spirket/datewheel/controls.css'
+
+const controls = calendarControls({
+  months: 2,
+  quickJump: true,
+  presets: [{ label: 'Last 7 days', days: 7 }, { label: 'Last 30 days', days: 30 }],
+})
+```
+
+Pass `controls={controls}` in React or `:controls="controls"` in Vue. Set `variant="calendar"` for two consecutive months and direct month/year navigation. Narrow panels stack the months. Navigation leaves the draft unchanged.
+
+Presets work with date-range and datetime-range on grids and wheels. Each positive integer counts calendar days including today. Both endpoints use the current display time rounded down to the minute step. Supply your own localized labels. Confirmation still checks bounds, disabled days and time zones. The Lite adapter omits controls.
+
+## Form bindings
+
+Install the form library you use. Both helpers are optional. Confirming writes the value and marks the field touched. Cancelling marks it touched without changing the model. Match the field to the mode, using a string for a single value or a readonly pair for a range. Use matching input and output calendars and formats when binding directly.
+
+### React Hook Form
+
+```tsx
+import { useForm, useController } from 'react-hook-form'
+import { DateWheel } from '@spirket/datewheel/react'
+import { hookFormField } from '@spirket/datewheel/forms'
+import '@spirket/datewheel/style.css'
+
+export function Booking() {
+  const { control } = useForm({ defaultValues: { day: '2026-05-08' } })
+  const { field } = useController({ name: 'day', control })
+  return <DateWheel {...hookFormField(field)} variant="calendar" />
+}
+```
+
+### Vue and vee-validate
+
+```vue
+<script setup lang="ts">
+import { useField } from 'vee-validate'
+import { DateWheel } from '@spirket/datewheel/vue'
+import { veeField } from '@spirket/datewheel/forms'
+import '@spirket/datewheel/style.css'
+
+const day = useField<string>('day', undefined, { initialValue: '2026-05-08' })
+</script>
+<template>
+  <DateWheel v-bind="veeField(day)" variant="calendar" />
+</template>
+```
+
+
 ## Model
 
 | Mode | Value |

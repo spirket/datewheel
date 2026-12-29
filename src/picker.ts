@@ -259,7 +259,7 @@ export function mount(host: HTMLElement, props: Props, extra?: Extras) {
       "d",
       manual
         ? "M6 4h12M6 20h12M4 9h16v6H4z"
-        : "M4 5h16q2 0 2 2v10q0 2-2 2H4q-2 0-2-2V7q0-2 2-2ZM6 9h.1M10 9h.1M14 9h.1M18 9h.1M6 12h.1M10 12h.1M14 12h.1M18 12h.1M8 15h8",
+        : "M2 5h20v14H2zM6 9h1m3 0h1m3 0h1m3 0h1M6 12h1m3 0h1m3 0h1m3 0h1M8 15h8",
     );
     svg.append(path);
     toggle.append(svg);
@@ -369,6 +369,14 @@ export function mount(host: HTMLElement, props: Props, extra?: Extras) {
       });
       panel.append(group);
     }
+    if (extra && range && mode !== "time" && !manual)
+      options.controls?.shortcuts(panel, current, display, (pair) => {
+        draft = pair;
+        page = undefined;
+        clock = false;
+        index = 0;
+        render();
+      });
     if (manual) {
       const field = element("input", "input");
       field.dataset.key = "manual";
@@ -430,7 +438,7 @@ export function mount(host: HTMLElement, props: Props, extra?: Extras) {
               page = next;
               render(focus);
             },
-            select: (next) => {
+            select: (next, anchor) => {
               if (
                 index === 1 &&
                 serialize(next, "date") < serialize(draft[0], "date")
@@ -446,8 +454,8 @@ export function mount(host: HTMLElement, props: Props, extra?: Extras) {
                   draft[1] = { ...next };
                 index = 1;
               }
-              page = next;
-              render(next.day);
+              page = anchor ?? next;
+              render(anchor ? undefined : next.day);
             },
           }),
         );

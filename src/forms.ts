@@ -1,0 +1,33 @@
+import type { Value } from "./core.js";
+
+/** Connect a Controller field without forwarding its ref or DOM event handlers. */
+export function hookFormField<T extends Value>(field: {
+  value: T | null | undefined;
+  onChange: (value: T) => void;
+  onBlur: () => void;
+}) {
+  return {
+    value: field.value ?? undefined,
+    onChange(value: Value) {
+      field.onChange(value as T);
+      field.onBlur();
+    },
+    onCancel: field.onBlur,
+  };
+}
+
+/** Call inside render or computed so Vue tracks the latest field value. */
+export function veeField<T extends Value>(field: {
+  value: { value: T | null | undefined };
+  handleChange: (value: T) => void;
+  setTouched: (touched: boolean) => void;
+}) {
+  return {
+    modelValue: field.value.value ?? undefined,
+    "onUpdate:modelValue"(value: Value) {
+      field.handleChange(value as T);
+      field.setTouched(true);
+    },
+    onCancel: () => field.setTouched(true),
+  };
+}

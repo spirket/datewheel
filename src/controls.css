@@ -1,0 +1,54 @@
+.sdw-panel:has(.sdw-pair),
+.sdw-dialog:has(.sdw-pair) {
+  width: min(100%, 800px);
+}
+.sdw-pair {
+  display: grid;
+  gap: 20px;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+@container (max-width: 610px) {
+  .sdw-pair {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 8px;
+  }
+}
+.sdw-nav :is(input, select) {
+  min-width: 0;
+  max-width: 48%;
+  padding: 8px 4px;
+  color: inherit;
+  background: var(--soft);
+  border: none;
+  border-radius: 10px;
+  font: inherit;
+}
+.sdw-nav input {
+  width: 5em;
+}
+.sdw-presets {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-block: 10px;
+}
+.sdw-presets button {
+  flex: auto;
+  font-size: 14px;
+  padding: 8px;
+}
+.sdw-pair .sdw-nav {
+  min-height: 44px;
+}
+.sdw-pair .sdw-nav strong {
+  flex: 1;
+  text-align: center;
+}
+.sdw-nav input,
+.sdw-nav select {
+  box-sizing: border-box;
+}
+.sdw-nav input:focus-visible,
+.sdw-nav select:focus-visible {
+  outline: 2px solid var(--accent);
+}

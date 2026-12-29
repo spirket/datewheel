@@ -17,7 +17,7 @@ const js = (
 const css = (
   await build({
     stdin: {
-      contents: '@import "./site/site.css"; @import "./src/style.css";',
+      contents: '@import "./site/site.css"; @import "./src/style.css"; @import "./src/controls.css";',
       loader: "css",
       resolveDir: process.cwd(),
     },

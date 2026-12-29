@@ -1,3 +1,4 @@
+import { calendarControls } from "../dist/controls.js";
 import { calendarAppearance, wheelAppearance } from "../demo/appearance.js";
 import { createRoot } from "react-dom/client";
 import { createElement } from "react";
@@ -47,7 +48,10 @@ function add(name: string, choices: string[]) {
   label.textContent = name;
   const field = document.createElement("select");
   for (const choice of choices) {
-    const title = name === "Locale" && choice !== "auto" ? languages.of(choice) : labels[choice];
+    const title =
+      name === "Locale" && choice !== "auto"
+        ? languages.of(choice)
+        : labels[choice];
     field.add(new Option(title ?? choice, choice));
   }
   field.setAttribute("aria-label", name);
@@ -69,7 +73,19 @@ add("Presentation", ["inline", "bottom-sheet", "popover", "responsive"]);
 group = "localization";
 add("Display calendar", calendars);
 add("Output calendar", calendars);
-add("Locale", ["auto", "en", "fa", "ar", "de", "fr", "es", "tr", "zh", "ja", "th"]);
+add("Locale", [
+  "auto",
+  "en",
+  "fa",
+  "ar",
+  "de",
+  "fr",
+  "es",
+  "tr",
+  "zh",
+  "ja",
+  "th",
+]);
 add("Direction", ["auto", "ltr", "rtl"]);
 add("Date format", ["yyyy-MM-dd", "yyyy/MM/dd", "dd/MM/yyyy", "MM/dd/yyyy"]);
 group = "zone-fields";
@@ -148,10 +164,32 @@ function render() {
   const display = get("Display calendar") as CalendarId;
   const automatic = !time && display === "persian" ? "fa" : "en";
   const locale = get("Locale") === "auto" ? automatic : get("Locale");
-  controls.Locale.options[0].text = "Automatic · " + languages.of(automatic);
+  controls.Locale.options[0].text = "Auto · " + languages.of(automatic);
   controls.Direction.options[0].text =
-    "Automatic · " + (["fa", "ar"].includes(locale) ? "RTL" : "LTR");
+    "Auto · " + (["fa", "ar"].includes(locale) ? "RTL" : "LTR");
+  const period = !time && mode.endsWith("range");
+  el("features").hidden = !grid && !period;
+  for (const id of ["pair", "jump"]) el(id).parentElement!.hidden = !grid;
+  el("presets").parentElement!.hidden = !period;
+  const dual = grid && checked("pair");
+  const jump = grid && checked("jump");
+  const presets = period && checked("presets");
   const opts: Options = {
+    ...((dual || jump || presets) && {
+      controls: calendarControls({
+        ...(dual && { months: 2 }),
+        ...(jump && { quickJump: true }),
+        ...(presets && {
+          presets: [7, 30].map((days) => ({
+            label:
+              locale === "fa"
+                ? new Intl.NumberFormat("fa").format(days) + " روز اخیر"
+                : "Last " + days + " days",
+            days,
+          })),
+        }),
+      }),
+    }),
     ...(checked("icons") && {
       icons: {
         calendar: "✦",
@@ -227,18 +265,31 @@ function render() {
   }
   paint(opts, value);
   clear();
-  const json = JSON.stringify(
+  let json = JSON.stringify(
     opts,
-    (key, value) => (key === "renderDay" ? "__dailyRate__" : value),
+    (key, value) =>
+      key === "controls"
+        ? "__controls__"
+        : key === "renderDay"
+          ? "__dailyRate__"
+          : value,
     2,
   ).replace(
     '"__dailyRate__"',
     '({ disabled, weekend }: { disabled: boolean; weekend: boolean }) => disabled ? null : weekend ? "$95" : "$70"',
   );
+  if (opts.controls)
+    json = json.replace(
+      '"__controls__"',
+      "calendarControls(" + JSON.stringify(opts.controls.config, null, 2) + ")",
+    );
   const imports =
     "import { DateWheel } from '@spirket/datewheel/" +
     adapter.toLowerCase() +
-    "'\nimport '@spirket/datewheel/style.css'\n";
+    "'\nimport '@spirket/datewheel/style.css'\n" +
+    (opts.controls
+      ? "import { calendarControls } from '@spirket/datewheel/controls'\nimport '@spirket/datewheel/controls.css'\n"
+      : "");
   el("language").textContent = adapter + " · TypeScript";
   el("snippet").textContent = react
     ? imports +
@@ -294,11 +345,13 @@ document
     pre.after(button);
     copy(button, pre);
   });
-const managers = document.querySelectorAll<HTMLButtonElement>(".managers button");
+const managers =
+  document.querySelectorAll<HTMLButtonElement>(".managers button");
 const installTarget = el("command").textContent!.split(" ").at(-1)!;
 function selectManager(btn: HTMLButtonElement) {
-  managers.forEach(b => b.setAttribute("aria-pressed", String(b === btn)));
+  managers.forEach((b) => b.setAttribute("aria-pressed", String(b === btn)));
   const manager = btn.innerText.toLowerCase();
-  el("command").textContent = manager + (manager === "npm" ? " install " : " add ") + installTarget;
+  el("command").textContent =
+    manager + (manager === "npm" ? " install " : " add ") + installTarget;
 }
-managers.forEach(btn => btn.onclick = () => selectManager(btn));
+managers.forEach((btn) => (btn.onclick = () => selectManager(btn)));

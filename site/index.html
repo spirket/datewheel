@@ -49,6 +49,11 @@
 <label><input name="View" type="radio" value="Wheel"><span><svg aria-hidden="true" viewBox="0 0 20 20"><rect x="1" y="7" width="18" height="6" rx="2"/><path d="M5 3h10M5 17h10"/></svg>Wheel</span></label>
 </div></fieldset>
 </div>
+<div class="options" id="features">
+<label><input type="checkbox" id="pair">Two months</label>
+<label><input type="checkbox" id="jump">Jump to month &amp; year</label>
+<label><input type="checkbox" id="presets">Range presets</label>
+</div>
 <details id="formats"><summary>Calendar &amp; language</summary><div class="settings" id="localization"></div></details>
 <details id="timing" hidden><summary>Clock &amp; time zones</summary><div class="settings" id="zone-fields"></div></details>
 <details id="custom"><summary>Icons &amp; day rules</summary>
@@ -76,7 +81,7 @@
 <p>Use React 18+ or Vue 3.5+ and an ESM bundler. Import the CSS once. The two framework adapters are independent.</p>
 </section>
 <section class="wrap" id="docs"><h2>Documentation</h2>
-<div class="docs"><aside><a href="#quickstart">Quick start</a><a href="#modes">Selection modes</a><a href="#views">Layouts &amp; controls</a><a href="#conversion">Calendar conversion</a><a href="#zones">Time zones &amp; DST</a><a href="#style">Themes</a><a href="#customization">Icons &amp; day rules</a><a href="#api">API reference</a><a href="#lite">Lite &amp; SSR</a></aside>
+<div class="docs"><aside><a href="#quickstart">Quick start</a><a href="#modes">Selection modes</a><a href="#views">Layouts &amp; controls</a><a href="#shortcuts">Range shortcuts</a><a href="#forms">Form bindings</a><a href="#conversion">Calendar conversion</a><a href="#zones">Time zones &amp; DST</a><a href="#style">Themes</a><a href="#customization">Icons &amp; day rules</a><a href="#api">API reference</a><a href="#lite">Lite &amp; SSR</a></aside>
 <div class="guide">
 <article id="quickstart"><h3>Quick start</h3>
 <p>Start with a Gregorian value. Pick a date in Jalali and confirm to get a Gregorian string back.</p>
@@ -118,6 +123,41 @@ datetime-range   ['2025-03-21T09:00', '2025-03-22T11:00']</pre>
 <p>For <code>date</code>, <code>date-range</code>, <code>datetime</code> and <code>datetime-range</code>, set <code>variant</code> in code to <code>wheel</code> for scrolling or <code>calendar</code> for a fixed month grid. Legacy <code>hybrid</code> renders a fixed calendar. The time part always uses wheels. Use the keyboard icon to type the display format directly.</p>
 <p>Use <code>inline</code> inside a page. <code>popover</code> anchors a modal dialog to its trigger, while <code>bottom-sheet</code> opens at the bottom. <code>responsive</code> switches at 640 CSS pixels. Escape or pressing the backdrop cancels.</p>
 <p>Drag or tap a wheel, scroll, or focus it and use Up/Down, Page Up/Down and Home/End. In the calendar, move with arrows, change months with Page Up/Down, and select with Enter or Space. Horizontal keys follow direction. Reduced motion skips momentum and easing.</p></article>
+<article id="shortcuts"><h3>Range shortcuts and calendar navigation</h3>
+<pre tabindex="0">import { calendarControls } from '@spirket/datewheel/controls'</pre>
+<p>const controls = calendarControls({
+  months: 2,
+  quickJump: true,
+  presets: [{ label: 'Last 7 days', days: 7 }, { label: 'Last 30 days', days: 30 }],
+})
+```</p>
+<p>Pass <code>controls={controls}</code> in React or <code>:controls="controls"</code> in Vue. Set <code>variant="calendar"</code> for two consecutive months and direct month/year navigation. Narrow panels stack the months. Navigation leaves the draft unchanged.</p>
+<p>Presets work with date-range and datetime-range on grids and wheels. Each positive integer counts calendar days including today. Both endpoints use the current display time rounded down to the minute step. Supply your own localized labels. Confirmation still checks bounds, disabled days and time zones. The Lite adapter omits controls.</p>
+</article>
+<article id="forms"><h3>Form bindings</h3>
+<p>Install the form library you use. Both helpers are optional. Confirming writes the value and marks the field touched. Cancelling marks it touched without changing the model. Match the field to the mode, using a string for a single value or a readonly pair for a range. Use matching input and output calendars and formats when binding directly.</p>
+<h4>React Hook Form</h4>
+<pre tabindex="0">import { useForm, useController } from 'react-hook-form'
+import { DateWheel } from '@spirket/datewheel/react'
+import { hookFormField } from '@spirket/datewheel/forms'</pre>
+<p>export function Booking() {
+  const { control } = useForm({ defaultValues: { day: '2026-05-08' } })
+  const { field } = useController({ name: 'day', control })
+  return &lt;DateWheel {...hookFormField(field)} variant="calendar" /&gt;
+}
+```</p>
+<h4>Vue and vee-validate</h4>
+<pre tabindex="0">&lt;script setup lang="ts"&gt;
+import { useField } from 'vee-validate'
+import { DateWheel } from '@spirket/datewheel/vue'
+import { veeField } from '@spirket/datewheel/forms'</pre>
+<p>const day = useField&lt;string&gt;('day', undefined, { initialValue: '2026-05-08' })
+&lt;/script&gt;
+&lt;template&gt;
+  &lt;DateWheel v-bind="veeField(day)" variant="calendar" /&gt;
+&lt;/template&gt;
+```</p>
+</article>
 <article id="conversion"><h3>Calendar conversion</h3>
 <p>Use <code>gregory</code>, <code>persian</code>, <code>islamic-umalqura</code> or <code>buddhist</code>. Umm al-Qura uses tabulated years 1300–1600 AH and a civil approximation outside that range. Limit dates when exact table coverage matters.</p>
 <pre tabindex="0">import { convertDate } from '@spirket/datewheel/core'

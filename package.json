@@ -1,6 +1,6 @@
 {
   "name": "@spirket/datewheel",
-  "version": "0.2.3",
+  "version": "0.3.0",
   "type": "module",
   "license": "MIT",
   "description": "Date and time pickers for React and Vue with calendar grids, scrolling wheels, ranges, time zones, Jalali and Gregorian dates, and RTL support.",
@@ -8,6 +8,9 @@
     ".": "./dist/core.js",
     "./spinner": "./dist/spinner.js",
     "./core": "./dist/core.js",
+    "./controls": "./dist/controls.js",
+    "./controls.css": "./src/controls.css",
+    "./forms": "./dist/forms.js",
     "./react": "./dist/react.js",
     "./vue": "./dist/vue.js",
     "./style.css": "./src/style.css",
@@ -18,6 +21,7 @@
   "files": [
     "dist",
     "src/style.css",
+    "src/controls.css",
     "src/lite.css"
   ],
   "sideEffects": [
@@ -48,7 +52,9 @@
     "prettier": "^3",
     "react": "^19",
     "react-dom": "^19",
+    "react-hook-form": "^7.94.0",
     "typescript": "^5.9",
+    "vee-validate": "^4.15.1",
     "vue": "^3.5"
   },
   "scripts": {

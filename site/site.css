@@ -602,3 +602,10 @@ footer {
 #holiday-key {
   line-height: 1.8;
 }
+#features { margin-block: 18px; }
+#mount:has(.sdw-pair) { width: 100%; }
+@media (min-width: 1030px) {
+  #play .lab:has(.sdw-pair) { grid-template-columns: minmax(310px,1fr) minmax(646px,2fr); gap: 16px; }
+}
+.lab:has(.sdw-pair) .segments svg { display: none; }
+.lab:has(.sdw-pair) #controls { position: static; }

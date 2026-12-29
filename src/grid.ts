@@ -13,9 +13,12 @@ export interface MonthOptions {
   max?: string;
   today: string;
   navigate: (month: Fields, focus?: number) => void;
-  select: (date: Fields) => void;
+  select: (date: Fields, anchor?: Fields) => void;
 }
 export function calendarGrid(o: MonthOptions) {
+  return o.custom.controls?.grid(o, month) ?? month(o);
+}
+function month(o: MonthOptions) {
   const first = dateOf({ ...o.page, day: 1 }, o.calendar);
   const count = first.calendar.getDaysInMonth(first);
   const format = (options: Intl.DateTimeFormatOptions) =>

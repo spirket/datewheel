@@ -427,3 +427,90 @@ test("SVG factories retain accessible names and a disabled date cannot be confir
   );
   update.destroy();
 });
+
+test("React Hook Form and vee-validate receive confirmed values and touched state", async () => {
+  const { createElement } = await import("react");
+  const { createRoot } = await import("react-dom/client");
+  const { flushSync } = await import("react-dom");
+  const { useForm, useController } = await import("react-hook-form");
+  const { createApp, h, nextTick } = await import("vue");
+  const { useField } = await import("vee-validate");
+  const { DateWheel: ReactWheel } = await import("../dist/react.js");
+  const { DateWheel: VueWheel } = await import("../dist/vue.js");
+  const { hookFormField, veeField } = await import("../dist/forms.js");
+  const { calendarControls } = await import("../dist/controls.js");
+  const controls = calendarControls({ months: 2, quickJump: true });
+  const host = create();
+  const initial = "2026-12-10";
+  let state: () => [string, boolean];
+  function Field() {
+    const { control, getValues, getFieldState } = useForm({
+      defaultValues: { day: initial },
+    });
+    const { field } = useController({ control, name: "day" });
+    state = () => [getValues("day"), getFieldState("day").isTouched];
+    return createElement(ReactWheel, {
+      variant: "calendar",
+      controls,
+      ...hookFormField(field),
+    });
+  }
+  for (const adapter of ["react", "vue"]) {
+    const react = adapter === "react" ? createRoot(host) : null;
+    const vue = react
+      ? null
+      : createApp({
+          setup() {
+            const field = useField<string>("day", undefined, {
+              initialValue: initial,
+            });
+            state = () => [field.value.value, field.meta.touched];
+            return () =>
+              h(VueWheel, {
+                variant: "calendar",
+                controls,
+                ...veeField(field),
+              });
+          },
+        });
+    if (react) flushSync(() => react.render(createElement(Field)));
+    else vue!.mount(host);
+    assert.equal(host.querySelectorAll(".sdw-grid").length, 2);
+    host.querySelector<HTMLButtonElement>('[data-key="secondday3"]')!.click();
+    assert.deepEqual(state!(), [initial, false]);
+    click(host, "confirm");
+    await nextTick();
+    assert.deepEqual(state!(), ["2027-01-03", true]);
+    react?.unmount();
+    vue?.unmount();
+  }
+});
+
+test("range shortcuts are inclusive, keep output format and respect disabled dates", async () => {
+  const { calendarControls } = await import("../dist/controls.js");
+  const extra = await import("../dist/extras.js");
+  const host = create();
+  const controls = calendarControls({ presets: [{ label: "Week", days: 7 }] });
+  let result: Value = "";
+  const props = {
+    mode: "date-range",
+    displayCalendar: "persian",
+    controls,
+    onChange: (v: Value) => {
+      result = v;
+    },
+  } as const;
+  const update = mount(host, props, extra);
+  const preset = () =>
+    host.querySelector<HTMLButtonElement>('[data-key="preset0"]')!.click();
+  preset();
+  click(host, "confirm");
+  assert.ok(Array.isArray(result));
+  assert.equal(Date.parse(result[1]) - Date.parse(result[0]), 6 * 86400000);
+  update({ ...props, disabledDates: [result[1]] });
+  preset();
+  assert.ok(host.querySelector<HTMLButtonElement>(".sdw-confirm")!.disabled);
+  assert.throws(() =>
+    calendarControls({ presets: [{ label: "invalid", days: 0 }] }),
+  );
+});

@@ -28,6 +28,7 @@ type Icon =
   | "today"
   | "confirm";
 export interface Customization {
+  controls?: ReturnType<typeof import("./controls.js").calendarControls>;
   icons?: Partial<Record<Icon, string | (() => Node)>>;
   holidays?: readonly Holiday[];
   weekendDays?: readonly Weekday[];
