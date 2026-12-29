@@ -1,0 +1,162 @@
+import { dateOf, serialize, type Fields, type CalendarId } from "./core.js";
+import type { Customization, Weekday } from "./custom.js";
+export interface MonthOptions {
+  custom: Customization;
+  value: Fields;
+  page: Fields;
+  calendar: CalendarId;
+  locale: string;
+  start: number;
+  rtl: boolean;
+  selected: string[];
+  min?: string;
+  max?: string;
+  today: string;
+  navigate: (month: Fields, focus?: number) => void;
+  select: (date: Fields) => void;
+}
+export function calendarGrid(o: MonthOptions) {
+  const first = dateOf({ ...o.page, day: 1 }, o.calendar);
+  const count = first.calendar.getDaysInMonth(first);
+  const format = (options: Intl.DateTimeFormatOptions) =>
+    new Intl.DateTimeFormat(o.locale, {
+      ...options,
+      calendar: o.calendar,
+      timeZone: "UTC",
+    });
+  const title = format({ month: "long", year: "numeric" }).format(
+    first.toDate("UTC"),
+  );
+  const full = format({ dateStyle: "full" });
+  const weekday = format({ weekday: "narrow" });
+  const number = new Intl.NumberFormat(o.locale);
+  const root = document.createElement("div");
+  root.className = "sdw-grid";
+  const nav = document.createElement("div");
+  nav.className = "sdw-nav";
+  const caption = document.createElement("strong");
+  caption.setAttribute("aria-live", "polite");
+  caption.textContent = title;
+  const fields = (d: typeof first) => ({
+    ...o.value,
+    year: d.year,
+    month: d.month,
+    day: d.day,
+  });
+  function arrow(delta: number) {
+    const next = first.add({ months: delta });
+    const b = document.createElement("button");
+    b.type = "button";
+    b.dataset.key = delta < 0 ? "prev" : "next";
+    // The flex row mirrors the buttons. Keep the chosen glyph from mirroring twice.
+    b.dir = "ltr";
+    b.textContent = delta < 0 !== o.rtl ? "‹" : "›";
+    b.setAttribute(
+      "aria-label",
+      format({ month: "long", year: "numeric" }).format(next.toDate("UTC")),
+    );
+    b.disabled = next.compare(first) === 0;
+    b.onclick = () => o.navigate(fields(next));
+    return b;
+  }
+  nav.append(arrow(-1), caption, arrow(1));
+  const grid = document.createElement("div");
+  grid.className = "sdw-days";
+  grid.setAttribute("role", "group");
+  grid.setAttribute("aria-label", title);
+  for (let i = 0; i < 7; i++) {
+    const h = document.createElement("span");
+    h.textContent = weekday.format(Date.UTC(2023, 0, 1 + o.start + i));
+    grid.append(h);
+  }
+  const offset = (first.toDate("UTC").getUTCDay() + 7 - o.start) % 7;
+  const [start, end] = o.selected;
+  const {
+    weekendDays = [o.calendar === "persian" ? 5 : 0],
+    holidays,
+    disabledDates,
+    renderDay,
+  } = o.custom;
+  const events = new Map(holidays?.map((h) => [h.date, h]));
+  const closed = new Set(disabledDates);
+  for (let day = 1; day <= count; day++) {
+    const d = first.set({ day });
+    const key = serialize(fields(d), "date");
+    const cell = document.createElement("button");
+    cell.type = "button";
+    cell.dataset.key = "day" + day;
+    if (day === 1) cell.style.gridColumnStart = String(offset + 1);
+    const isStart = start === key,
+      isEnd = end === key;
+    const inRange = !!end && key >= start && key <= end;
+    cell.className = "sdw-cell";
+    if ((day + offset - 1) % 7 === 0) cell.classList.add("sdw-left");
+    if ((day + offset) % 7 === 0) cell.classList.add("sdw-right");
+    if (inRange && start !== end)
+      cell.classList.add(
+        isStart ? "sdw-first" : isEnd ? "sdw-last" : "sdw-between",
+      );
+    cell.setAttribute("aria-pressed", String(isStart || isEnd));
+    if (key === o.today) cell.setAttribute("aria-current", "date");
+    const weekday = ((offset + o.start + day - 1) % 7) as Weekday;
+    const weekend = weekendDays.includes(weekday);
+    if (weekend) cell.dataset.rest = "";
+    const date = d.toString();
+    const holiday = events.get(date);
+    cell.disabled =
+      closed.has(date) ||
+      !!(
+        (o.min && key < o.min.slice(0, 10)) ||
+        (o.max && key > o.max.slice(0, 10))
+      );
+    const face = document.createElement("span");
+    face.textContent = number.format(day);
+    cell.append(face);
+    const note = renderDay?.({
+      date,
+      day,
+      weekday,
+      weekend,
+      holiday,
+      selected: isStart || isEnd,
+      inRange,
+      disabled: cell.disabled,
+    });
+    if (note != null) {
+      const small = document.createElement("small");
+      small.append(note);
+      face.append(small);
+    }
+    const label = [
+      full.format(d.toDate("UTC")),
+      holiday?.title,
+      face.lastElementChild?.textContent,
+    ]
+      .filter(Boolean)
+      .join(", ");
+    cell.setAttribute("aria-label", label);
+    if (holiday) {
+      cell.title = holiday.title;
+      cell.style.setProperty("--holiday", holiday.color || "currentColor");
+    }
+    cell.onclick = () => o.select(fields(d));
+    cell.onkeydown = (e) => {
+      const delta: Record<string, number> = {
+        ArrowLeft: o.rtl ? 1 : -1,
+        ArrowRight: o.rtl ? -1 : 1,
+        ArrowUp: -7,
+        ArrowDown: 7,
+      };
+      const month = e.key === "PageUp" ? -1 : e.key === "PageDown" ? 1 : 0;
+      if (!month && !Object.hasOwn(delta, e.key)) return;
+      e.preventDefault();
+      let next = d.add(month ? { months: month } : { days: delta[e.key] });
+      for (let i = 0; i < closed.size && closed.has(next.toString()); i++)
+        next = next.add({ days: Math.sign(month || delta[e.key]) });
+      o.navigate(fields(next), next.day);
+    };
+    grid.append(cell);
+  }
+  root.append(nav, grid);
+  return root;
+}

@@ -1,0 +1,92 @@
+{
+  "name": "@spirket/datewheel",
+  "version": "0.2.1",
+  "type": "module",
+  "license": "MIT",
+  "description": "Date and time pickers for React and Vue with calendar grids, scrolling wheels, ranges, time zones, Jalali and Gregorian dates, and RTL support.",
+  "exports": {
+    ".": "./dist/core.js",
+    "./spinner": "./dist/spinner.js",
+    "./core": "./dist/core.js",
+    "./react": "./dist/react.js",
+    "./vue": "./dist/vue.js",
+    "./style.css": "./src/style.css",
+    "./react/lite": "./dist/reactLite.js",
+    "./vue/lite": "./dist/vueLite.js",
+    "./lite.css": "./src/lite.css"
+  },
+  "files": [
+    "dist",
+    "src/style.css",
+    "src/lite.css"
+  ],
+  "sideEffects": [
+    "**/*.css"
+  ],
+  "peerDependencies": {
+    "react": ">=18",
+    "vue": "^3.5.0"
+  },
+  "peerDependenciesMeta": {
+    "react": {
+      "optional": true
+    },
+    "vue": {
+      "optional": true
+    }
+  },
+  "dependencies": {
+    "@internationalized/date": "^3.8.0"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.55",
+    "@types/node": "^24",
+    "@types/react": "^19",
+    "@types/react-dom": "^19",
+    "esbuild": "^0.27",
+    "happy-dom": "^21.0.4",
+    "prettier": "^3",
+    "react": "^19",
+    "react-dom": "^19",
+    "typescript": "^5.9",
+    "vue": "^3.5"
+  },
+  "scripts": {
+    "build": "tsc && tsc -p tsconfig.tests.json",
+    "test": "npm run build && node --test tests/core.test.ts tests/component.test.ts",
+    "demo": "node demo/build.ts",
+    "browser": "npm run site && npm run demo && node --test tests/browser.test.ts tests/site.test.ts",
+    "prepack": "npm run build",
+    "size": "node tests/size.ts",
+    "site": "npm run build && npm pack --ignore-scripts && node site/build.ts"
+  },
+  "homepage": "https://spirket.github.io/datewheel/",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/spirket/datewheel.git"
+  },
+  "bugs": {
+    "url": "https://github.com/spirket/datewheel/issues"
+  },
+  "publishConfig": {
+    "access": "public",
+    "registry": "https://registry.npmjs.org/"
+  },
+  "keywords": [
+    "react",
+    "vue",
+    "typescript",
+    "date-picker",
+    "datetime-picker",
+    "date-range",
+    "wheel-picker",
+    "jalali",
+    "gregorian",
+    "hijri",
+    "timezone",
+    "rtl",
+    "calendar"
+  ],
+  "types": "./dist/core.d.ts",
+  "author": "Morteza Negahi"
+}

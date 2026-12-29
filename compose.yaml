@@ -1,0 +1,10 @@
+services:
+  dev:
+    image: node:24-bookworm
+    working_dir: /app
+    volumes:
+      - .:/app
+      - modules:/app/node_modules
+    shm_size: 1gb
+volumes:
+  modules:

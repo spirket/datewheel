@@ -1,0 +1,7 @@
+node_modules/
+dist/
+*.tgz
+preview.html
+preview.png
+mobile.png
+site-dist/

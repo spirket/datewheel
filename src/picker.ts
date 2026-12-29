@@ -1,0 +1,631 @@
+import type { Presentation } from "./surface.js";
+import type { Disambiguation } from "./zone.js";
+type Extras = typeof import("./extras.js");
+import {
+  convert,
+  reformat,
+  type DateFormat,
+  parse,
+  serialize,
+  dateOf,
+  type Fields,
+  type Mode,
+  type SelectionMode,
+  type CalendarId,
+  type Value,
+} from "./core.js";
+import { labels } from "./labels.js";
+import { spinner } from "./spinner.js";
+
+export interface Theme {
+  mode?: "dark" | "light" | "system";
+  colors?: Partial<
+    Record<
+      | "primary"
+      | "background"
+      | "foreground"
+      | "selected"
+      | "selection"
+      | "muted"
+      | "contrast",
+      string
+    >
+  >;
+  radius?: number;
+  fontFamily?: string;
+}
+import type { Customization } from "./custom.js";
+export interface Options extends Customization {
+  mode?: SelectionMode;
+  presentation?: Presentation;
+  /** The legacy "hybrid" value renders a fixed calendar. */
+  variant?: "wheel" | "calendar" | "hybrid";
+  weekStartsOn?: 0 | 1 | 2 | 3 | 4 | 5 | 6;
+  timeZone?: string;
+  inputTimeZone?: string;
+  outputTimeZone?: string;
+  disambiguation?: Disambiguation;
+
+  inputCalendar?: CalendarId;
+  outputCalendar?: CalendarId;
+  displayCalendar?: CalendarId;
+  inputFormat?: DateFormat;
+  displayFormat?: DateFormat;
+  outputFormat?: DateFormat;
+  hourCycle?: 12 | 24;
+  locale?: string;
+  direction?: "rtl" | "ltr";
+  theme?: Theme;
+  minuteStep?: number;
+  min?: string;
+  max?: string;
+  messages?: Partial<ReturnType<typeof labels>>;
+}
+export interface Props extends Options {
+  value?: Value;
+  onChange?: (value: Value) => void;
+  onCancel?: () => void;
+}
+
+function element<K extends keyof HTMLElementTagNameMap>(
+  tag: K,
+  cls: string,
+  text = "",
+) {
+  const el = document.createElement(tag);
+  el.className = "sdw-" + cls;
+  el.textContent = text;
+  return el;
+}
+
+function action(key: string, text: string, handler: () => void) {
+  const btn = element("button", key, text);
+  btn.dataset.key = key;
+  btn.type = "button";
+  btn.onclick = handler;
+  return btn;
+}
+
+export function mount(host: HTMLElement, props: Props, extra?: Extras) {
+  const view = extra?.surface(host) ?? {
+    present: (panel: HTMLElement) => host.replaceChildren(panel),
+    close: () => {},
+  };
+
+  let page: Fields | undefined;
+  let options = props;
+  const zone = () => options.timeZone ?? options.inputTimeZone;
+  const sourceZone = () => options.inputTimeZone ?? zone();
+  const destinationZone = () => options.outputTimeZone ?? sourceZone();
+  function translate(
+    v: Fields,
+    from: CalendarId,
+    to: CalendarId,
+    src?: string,
+    dest?: string,
+  ) {
+    return mode === "time"
+      ? v
+      : mode === "date" || !extra
+        ? convert(v, from, to)
+        : extra.shift(v, from, to, src, dest, options.disambiguation);
+  }
+  let draft: Fields[] = [];
+  let index = 0,
+    manual = false,
+    clock = false;
+  let mode: Mode,
+    range: boolean,
+    input: CalendarId,
+    display: CalendarId,
+    output: CalendarId,
+    step: number;
+  let min: string | undefined, max: string | undefined;
+  function current() {
+    const now = new Date();
+    const fields =
+      extra && zone()
+        ? extra.localNow(zone())
+        : {
+            year: now.getFullYear(),
+            month: now.getMonth() + 1,
+            day: now.getDate(),
+            hour: now.getHours(),
+            minute: now.getMinutes(),
+          };
+    fields.minute -= fields.minute % step;
+    return mode === "time" ? fields : convert(fields, "gregory", display);
+  }
+  const iso = "yyyy-MM-dd";
+  function read(
+    text: string,
+    source: CalendarId,
+    format: DateFormat = iso,
+    external = false,
+  ) {
+    const value = parse(
+      mode === "time" ? text : reformat(text, format, iso),
+      mode,
+      source,
+    );
+    const result = translate(
+      value,
+      source,
+      display,
+      external ? sourceZone() : zone(),
+      zone(),
+    );
+    if (result.minute % step) throw new RangeError("Minute outside step");
+    return result;
+  }
+  const decode = (v: string) => read(v, input, options.inputFormat, true);
+  function bounds() {
+    min = options.min && serialize(decode(options.min), mode);
+    max = options.max && serialize(decode(options.max), mode);
+    if (min && max && min > max) throw new RangeError("min exceeds max");
+  }
+  function reset() {
+    if (
+      !extra &&
+      (options.variant ||
+        options.presentation ||
+        zone() ||
+        options.outputTimeZone)
+    )
+      throw new Error("Use the full DateWheel adapter");
+    const selection = options.mode ?? "date";
+    range = selection.endsWith("-range");
+    mode = selection.split("-")[0] as Mode;
+    input = options.inputCalendar ?? "gregory";
+    display = options.displayCalendar ?? input;
+    output = options.outputCalendar ?? input;
+    step = options.minuteStep ?? 1;
+    if (!Number.isInteger(step) || step < 1 || 60 % step)
+      throw new RangeError("minuteStep must divide 60");
+    const raw = options.value;
+    if (
+      raw !== undefined &&
+      (range
+        ? !Array.isArray(raw) || raw.length !== 2
+        : typeof raw !== "string")
+    )
+      throw new TypeError("Invalid value for " + selection);
+    for (const z of [zone(), sourceZone(), destinationZone()])
+      if (z) new Intl.DateTimeFormat("en", { timeZone: z });
+    if (options.outputTimeZone && !zone())
+      throw new RangeError("Set timeZone for outputTimeZone");
+    bounds();
+    const initial = serialize(current(), mode);
+    const fallback =
+      min && initial < min ? min : max && initial > max ? max : initial;
+    draft =
+      raw === undefined
+        ? Array.from({ length: range ? 2 : 1 }, () => read(fallback, display))
+        : (typeof raw === "string" ? [raw] : raw).map(decode);
+    index = 0;
+    manual = false;
+    clock = mode === "time";
+    page = undefined;
+  }
+  function render(focusDay?: number) {
+    const grid = options.variant === "calendar" || options.variant === "hybrid";
+    const active = host.contains(document.activeElement)
+      ? (document.activeElement as HTMLElement).dataset.key
+      : undefined;
+    const locale = options.locale ?? "en";
+    const lang = new Intl.Locale(locale).language;
+    const l = { ...labels(lang), ...options.messages };
+    const panel = element("section", "panel");
+    panel.lang = locale;
+    panel.dir =
+      options.direction ?? (["fa", "ar"].includes(lang) ? "rtl" : "ltr");
+    panel.setAttribute("aria-label", l[mode]);
+    const theme = options.theme;
+    panel.dataset.theme = theme?.mode ?? "light";
+    for (const [key, value] of Object.entries(theme?.colors ?? {}))
+      panel.style.setProperty("--sdw-" + key, value);
+    if (theme?.radius !== undefined)
+      panel.style.borderRadius = theme.radius + "px";
+    if (theme?.fontFamily) panel.style.fontFamily = theme.fontFamily;
+    function cancel() {
+      view.close();
+      reset();
+      render();
+      options.onCancel?.();
+    }
+    panel.onkeydown = (e) => {
+      if (e.key === "Escape") {
+        e.stopPropagation();
+        cancel();
+      }
+    };
+    const header = element("div", "header");
+    const close = action("cancel", "×", cancel);
+    close.setAttribute("aria-label", l.cancel);
+    const toggle = action("toggle", "", () => {
+      manual = !manual;
+      render();
+      panelInput();
+    });
+    function panelInput() {
+      host.querySelector("input")?.focus();
+    }
+    const ns = "http://www.w3.org/2000/svg";
+    const svg = document.createElementNS(ns, "svg");
+    const path = document.createElementNS(ns, "path");
+    svg.setAttribute("viewBox", "0 0 24 24");
+    svg.setAttribute("aria-hidden", "true");
+    path.setAttribute(
+      "d",
+      manual
+        ? "M6 4h12M6 20h12M4 9h16v6H4z"
+        : "M4 5h16q2 0 2 2v10q0 2-2 2H4q-2 0-2-2V7q0-2 2-2ZM6 9h.1M10 9h.1M14 9h.1M18 9h.1M6 12h.1M10 12h.1M14 12h.1M18 12h.1M8 15h8",
+    );
+    svg.append(path);
+    toggle.append(svg);
+    toggle.setAttribute("aria-label", manual ? l.wheel : l.type);
+    toggle.title = manual ? l.wheel : l.type;
+    header.append(
+      close,
+      element(
+        "strong",
+        "title",
+        range && mode === "date" && lang === "fa"
+          ? index
+            ? "تا چه روزی؟"
+            : "از چه روزی؟"
+          : range && mode === "date" && lang === "en"
+            ? index
+              ? "End date"
+              : "Start date"
+            : l[mode],
+      ),
+    );
+    header.append(toggle);
+    panel.append(header);
+    const number = new Intl.NumberFormat(locale, { useGrouping: false });
+    const digits = (s: string) =>
+      s.replace(/\d/g, (d) => number.format(Number(d)));
+    const value = draft[index];
+    const shown = (item: Fields, part = mode) =>
+      digits(
+        part === "time"
+          ? serialize(item, part)
+          : reformat(serialize(item, part), iso, options.displayFormat ?? iso),
+      );
+    const error = element("div", "error");
+    error.setAttribute("role", "alert");
+    const confirm = action("confirm", l.confirm, () => {
+      const result = draft.map((item) =>
+        mode === "time"
+          ? serialize(item, mode)
+          : reformat(
+              serialize(
+                translate(item, display, output, zone(), destinationZone()),
+                mode,
+              ),
+              iso,
+              options.outputFormat ?? options.inputFormat ?? iso,
+            ),
+      );
+      view.close();
+      options.onChange?.(range ? [result[0], result[1]] : result[0]);
+    });
+    const dateLabel =
+      grid && mode === "date"
+        ? new Intl.DateTimeFormat(locale, {
+            calendar: display,
+            day: "numeric",
+            month: "short",
+            year: "numeric",
+            timeZone: "UTC",
+          })
+        : undefined;
+    function validate(bad = false) {
+      const parts = draft.map((item) => serialize(item, mode));
+      const invalid =
+        parts.some((v) => (min && v < min) || (max && v > max)) ||
+        (range && parts[0] > parts[1]);
+      if (mode !== "time") {
+        try {
+          if (extra?.blocked(options, draft, display)) bad = true;
+          for (const item of draft) {
+            if (mode === "datetime" && zone())
+              extra!.zoned(item, display, zone()!, options.disambiguation);
+            translate(item, display, output, zone(), destinationZone());
+          }
+        } catch {
+          bad = true;
+        }
+      }
+      panel
+        .querySelectorAll(".sdw-summary")
+        .forEach(
+          (el, i) =>
+            (el.textContent = dateLabel
+              ? dateLabel.format(dateOf(draft[i], display).toDate("UTC"))
+              : shown(draft[i]).replace("T", " ")),
+        );
+      for (const part of ["date", "time"] as const) {
+        const tab = panel.querySelector(".sdw-" + part);
+        if (tab) tab.textContent = shown(draft[index], part);
+      }
+      error.textContent = bad ? l.invalid : invalid ? l.range : "";
+      confirm.disabled = bad || invalid;
+    }
+    if (range) {
+      const group = element("div", "group");
+      draft.forEach((v, i) => {
+        const tab = action("endpoint" + i, i ? l.end : l.start, () => {
+          page = undefined;
+          index = i;
+          render();
+        });
+        const summary = element("bdi", "summary", shown(v).replace("T", " "));
+        summary.dir = dateLabel ? panel.dir : "ltr";
+        tab.append(summary);
+        tab.setAttribute("aria-pressed", String(index === i));
+        group.append(tab);
+      });
+      panel.append(group);
+    }
+    if (manual) {
+      const field = element("input", "input");
+      field.dataset.key = "manual";
+      field.dir = "ltr";
+      field.setAttribute("aria-label", l[mode]);
+      field.value = shown(value);
+      field.oninput = () => {
+        try {
+          draft[index] = read(field.value, display, options.displayFormat);
+          validate();
+          field.removeAttribute("aria-invalid");
+        } catch {
+          field.setAttribute("aria-invalid", "true");
+          validate(true);
+        }
+      };
+      field.onkeydown = (e) => {
+        if (e.key === "Enter") {
+          e.preventDefault();
+          confirm.click();
+        }
+      };
+      panel.append(field);
+    } else {
+      if (mode === "datetime") {
+        const group = element("div", "group");
+        for (const part of ["date", "time"] as const) {
+          const tab = action(part, shown(value, part), () => {
+            clock = part === "time";
+            render();
+          });
+          tab.setAttribute("aria-pressed", String(clock === (part === "time")));
+          group.append(tab);
+        }
+        panel.append(group);
+      }
+      if (grid && !clock) {
+        const start =
+          options.weekStartsOn ??
+          (lang === "fa" || lang === "ar"
+            ? 6
+            : lang === "en" && locale !== "en-GB"
+              ? 0
+              : 1);
+        panel.append(
+          extra!.calendarGrid({
+            custom: options,
+            value,
+            page: page ?? value,
+            calendar: display,
+            locale,
+            start,
+            rtl: panel.dir === "rtl",
+            selected: draft.map((v) => serialize(v, "date")),
+            min,
+            max,
+            today: serialize(current(), "date"),
+            navigate: (next, focus) => {
+              page = next;
+              render(focus);
+            },
+            select: (next) => {
+              if (
+                index === 1 &&
+                serialize(next, "date") < serialize(draft[0], "date")
+              ) {
+                // Grid clicks change the day only. Keep both endpoint times.
+                const { year, month, day } = next;
+                draft[0] = { ...draft[0], year, month, day };
+              } else {
+                draft[index] = next;
+              }
+              if (range && index === 0) {
+                if (serialize(next, mode) > serialize(draft[1], mode))
+                  draft[1] = { ...next };
+                index = 1;
+              }
+              page = next;
+              render(next.day);
+            },
+          }),
+        );
+      } else {
+        const tracks = element("div", "tracks");
+        const monthFormat = new Intl.DateTimeFormat(locale, {
+          calendar: display,
+          month: "long",
+          timeZone: "UTC",
+        });
+        function column(key: keyof Fields) {
+          const time = key === "hour" || key === "minute";
+          const half = key === "hour" && options.hourCycle === 12;
+          const limit = {
+            year:
+              max && mode !== "time"
+                ? Math.max(value.year, Number(max.slice(0, 4)))
+                : 9999,
+            month: 12,
+            day: dateOf(value, display).calendar.getDaysInMonth(
+              dateOf(value, display),
+            ),
+            hour: half ? 12 : 23,
+            minute: 60 - step,
+          };
+          const show = (n: number) => {
+            if (key === "month")
+              return monthFormat.format(
+                dateOf({ ...value, month: n, day: 15 }, display).toDate("UTC"),
+              );
+            return digits(String(n).padStart(time ? 2 : 1, "0"));
+          };
+          const node = spinner(
+            l[key],
+            half
+              ? 1
+              : time
+                ? 0
+                : key === "year" && min
+                  ? Math.min(value.year, Number(min.slice(0, 4)))
+                  : 1,
+            limit[key],
+            half ? value.hour % 12 || 12 : value[key],
+            key === "minute" ? step : 1,
+            show,
+            (n) => {
+              value[key] = half ? (n % 12) + (value.hour >= 12 ? 12 : 0) : n;
+              if (key === "year" || key === "month")
+                value.day = dateOf(value, display).day;
+              if (key === "year" || key === "month") {
+                const old = tracks.querySelector("[data-key=day]");
+                if (old) {
+                  column("day");
+                  old.replaceWith(tracks.lastElementChild!);
+                }
+              }
+              validate();
+            },
+            key !== "year",
+          );
+          node.dataset.key = key;
+          tracks.append(node);
+        }
+        if (clock) {
+          tracks.dir = "ltr";
+          column("hour");
+          column("minute");
+          if (options.hourCycle === 12) {
+            const period = new Intl.DateTimeFormat(locale, {
+              hour: "numeric",
+              hour12: true,
+              timeZone: "UTC",
+            });
+            const part = period
+              .formatToParts(Date.UTC(2025, 0, 1, value.hour))
+              .find((p) => p.type === "dayPeriod")?.value;
+            tracks.append(
+              action("period", part ?? (value.hour < 12 ? "AM" : "PM"), () => {
+                value.hour = (value.hour + 12) % 24;
+                render();
+              }),
+            );
+          }
+        } else {
+          const order: (keyof Fields)[] = ["ja", "zh"].includes(lang)
+            ? ["year", "month", "day"]
+            : lang === "en" && locale !== "en-GB"
+              ? ["month", "day", "year"]
+              : ["day", "month", "year"];
+          order.forEach(column);
+        }
+        panel.append(tracks);
+      }
+    }
+    if (range && grid && mode === "date" && !manual) {
+      const days =
+        dateOf(draft[1], display).compare(dateOf(draft[0], display)) + 1;
+      if (days > 0)
+        panel.append(
+          element(
+            "div",
+            "length",
+            new Intl.NumberFormat(locale, {
+              style: "unit",
+              unit: "day",
+              unitDisplay: "long",
+            }).format(days),
+          ),
+        );
+    }
+    const footer = element("div", "footer");
+    footer.append(
+      action("today", mode === "date" ? l.today : l.now, () => {
+        page = undefined;
+        draft[index] = current();
+        render();
+      }),
+      confirm,
+    );
+    validate();
+    panel.append(error, footer);
+    if (zone() && mode !== "date")
+      footer.before(element("div", "zone", zone()));
+    extra?.decorate(panel, options, manual);
+    view.present(panel, options.presentation ?? "inline", l[mode], cancel);
+    const target = focusDay ? "day" + focusDay : active;
+    if (target)
+      panel
+        .querySelector<HTMLElement>('[data-key="' + target + '"]')
+        ?.focus({ preventScroll: true });
+  }
+  reset();
+  render();
+  function model(p: Props) {
+    return JSON.stringify([
+      p.mode,
+      p.timeZone,
+      p.inputTimeZone,
+      p.outputTimeZone,
+      p.disambiguation,
+      p.inputCalendar,
+      p.inputFormat,
+      p.value,
+      p.minuteStep,
+      p.min,
+      p.max,
+    ]);
+  }
+  let state = model(options),
+    snapshot = JSON.stringify(options);
+  function update(next: Props) {
+    const nextState = model(next),
+      nextSnapshot = JSON.stringify(next);
+    const changed = state !== nextState;
+    const repaint =
+      snapshot !== nextSnapshot ||
+      options.renderDay !== next.renderDay ||
+      options.icons !== next.icons;
+
+    state = nextState;
+    snapshot = nextSnapshot;
+    if (
+      options.variant !== next.variant ||
+      options.displayCalendar !== next.displayCalendar
+    )
+      page = undefined;
+    if (options.presentation !== next.presentation) view.close();
+    options = next;
+    if (changed) reset();
+    else {
+      const nextDisplay = next.displayCalendar ?? input;
+      if (nextDisplay !== display && mode !== "time")
+        draft = draft.map((item) => convert(item, display, nextDisplay));
+      display = nextDisplay;
+      output = next.outputCalendar ?? input;
+      bounds();
+    }
+    if (repaint) render();
+  }
+  return Object.assign(update, { destroy: view.close });
+}

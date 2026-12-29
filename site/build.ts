@@ -1,0 +1,37 @@
+import { build } from "esbuild";
+import { readFileSync, mkdirSync, writeFileSync, copyFileSync } from "node:fs";
+const js = (
+  await build({
+    entryPoints: ["site/main.ts"],
+    bundle: true,
+    write: false,
+    minify: true,
+    define: {
+      "process.env.NODE_ENV": '"production"',
+      __VUE_OPTIONS_API__: "false",
+      __VUE_PROD_DEVTOOLS__: "false",
+      __VUE_PROD_HYDRATION_MISMATCH_DETAILS__: "false",
+    },
+  })
+).outputFiles[0].text;
+const css = (
+  await build({
+    stdin: {
+      contents: '@import "./site/site.css"; @import "./src/style.css";',
+      loader: "css",
+      resolveDir: process.cwd(),
+    },
+    bundle: true,
+    write: false,
+    minify: true,
+  })
+).outputFiles[0].text;
+const version = JSON.parse(readFileSync("package.json", "utf8")).version;
+const html = readFileSync("site/index.html", "utf8")
+  .replaceAll("{{version}}", version)
+  .replace("/*JS*/", () => js.replaceAll("</script", "<\\/script"))
+  .replace("/*CSS*/", () => css);
+mkdirSync("site-dist", { recursive: true });
+writeFileSync("site-dist/index.html", html);
+const file = "spirket-datewheel-" + version + ".tgz";
+copyFileSync(file, "site-dist/" + file);

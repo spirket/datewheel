@@ -1,0 +1,12 @@
+# Changelog
+
+## 0.2.1
+
+- Customize calendar icons and annotate days with prices or availability.
+- Supply holidays, weekend days and blocked dates for your region.
+- Validate blocked dates across the entire range, including keyboard and wheel input.
+- Preserve the same civil dates across Gregorian and Jalali views.
+
+## 0.2.0
+
+- Added calendar and wheel views, single and range modes, time zones and responsive surfaces for React and Vue.

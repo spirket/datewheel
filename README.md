@@ -1,1 +1,207 @@
-# datewheel
+[![Datewheel for React and Vue](https://spirket.github.io/package-media/datewheel.gif)](https://spirket.github.io/datewheel/#play)
+
+# Datewheel
+
+Select a date, time or range with a calendar grid or scrolling wheels. Display Jalali dates while sending Gregorian values to your API. Keep the display time zone separate from the output zone.
+
+[Playground](https://spirket.github.io/datewheel/#play) · [Documentation](https://spirket.github.io/datewheel/#docs) · [Source](https://github.com/spirket/datewheel) · [Changelog](https://github.com/spirket/datewheel/blob/main/CHANGELOG.md) · [Issues](https://github.com/spirket/datewheel/issues)
+
+[![Tests](https://github.com/spirket/datewheel/actions/workflows/ci.yml/badge.svg)](https://github.com/spirket/datewheel/actions/workflows/ci.yml)
+[![License](https://img.shields.io/badge/license-MIT-14694b)](https://github.com/spirket/datewheel/blob/main/LICENSE)
+![TypeScript](https://img.shields.io/badge/TypeScript-included-2256ad)
+![Preview](https://img.shields.io/badge/preview-0.2.1-365575)
+
+![Full adapter size](https://img.shields.io/badge/gzip-under%2015%20KiB-14694b)
+
+## Getting started
+
+Install the preview from Spirket with your preferred package manager.
+
+| Package manager | Command |
+| --- | --- |
+| npm | `npm install https://spirket.github.io/datewheel/spirket-datewheel-0.2.1.tgz` |
+| pnpm | `pnpm add https://spirket.github.io/datewheel/spirket-datewheel-0.2.1.tgz` |
+| Yarn | `yarn add https://spirket.github.io/datewheel/spirket-datewheel-0.2.1.tgz` |
+| Bun | `bun add https://spirket.github.io/datewheel/spirket-datewheel-0.2.1.tgz` |
+
+The full adapters are under 15 KiB each after minification and gzip, excluding framework peers and CSS. Import only the adapter you use. [See the size checks](https://github.com/spirket/datewheel/blob/main/tests/size.ts).
+
+### React
+
+```tsx
+import { useState } from 'react'
+import { DateWheel } from '@spirket/datewheel/react'
+import '@spirket/datewheel/style.css'
+
+export function Birthday() {
+  const [birthday, setBirthday] = useState('2025-03-21')
+  return <DateWheel
+    value={birthday}
+    inputCalendar="gregory"
+    displayCalendar="persian"
+    outputCalendar="gregory"
+    locale="fa-IR"
+    displayFormat="yyyy/MM/dd"
+    onChange={next => { if (typeof next === 'string') setBirthday(next) }}
+  />
+}
+```
+
+### Vue
+
+```vue
+<script setup lang="ts">
+import { ref } from 'vue'
+import { DateWheel } from '@spirket/datewheel/vue'
+import type { Value } from '@spirket/datewheel'
+import '@spirket/datewheel/style.css'
+
+const period = ref<Value>(['2025-03-21T09:00', '2025-03-23T18:30'])
+</script>
+
+<template>
+  <DateWheel v-model="period" mode="datetime-range"
+    display-calendar="persian" locale="fa-IR" :minute-step="15" />
+</template>
+```
+
+## Model
+
+| Mode | Value |
+|---|---|
+| date | 2025-03-21 |
+| time | 09:30 |
+| datetime | 2025-03-21T09:30 |
+| date-range, time-range, datetime-range | Ordered pair of the corresponding strings |
+
+Time values are local wall-clock values at minute precision. By default there is no
+timezone conversion, timestamp parsing, DST resolution or overnight wrap.
+Date-only values do not pass through the browser's local midnight.
+For an overnight interval use datetime-range with the next day's date.
+
+- `inputCalendar` defaults to gregory. `displayCalendar` and `outputCalendar` default to the input calendar.
+- `inputFormat` and `displayFormat` default to yyyy-MM-dd. `outputFormat` defaults to the input format.
+  Also supported are yyyy/MM/dd, dd/MM/yyyy and MM/dd/yyyy.
+  These control numeric date parts in the model, manual field and range summaries. Wheel order follows locale conventions.
+  Time always uses HH:mm in strings. Datetimes use a literal T between date and time.
+- For v-model or controlled feedback, keep input and output calendars and formats identical.
+  If they differ, bind the input separately and consume the emitted value in an event handler.
+- Optional inclusive `min` and `max` use the input calendar, format and precision.
+  Invalid configuration or malformed model values throw. Invalid typed selections and reversed intervals disable confirmation.
+- `minuteStep` must be a positive divisor of 60. Input minutes must match it.
+  `hourCycle` supports 12 and 24. Today/Now uses the device clock.
+- `locale` defaults to en. Bundled labels cover en, fa, ar, de, fr, es, tr, zh, ja and th.
+  Override individual strings with `messages`. RTL defaults for fa and ar. Set `direction` to rtl or ltr to override.
+- Changes stay in a draft until confirmation. Escape or × restores the provided value
+  and emits onCancel (Vue cancel). The host controls visibility. A missing value starts at the current date/time within bounds.
+- Scroll, drag, tap a row, or focus a column and use arrows, Page Up/Down, Home or End.
+  The keyboard button switches to strict numeric entry. Persian, Arabic, Thai and ASCII digits are accepted.
+  Reduced motion disables release momentum and snapping animations.
+- Both adapters render a host on the server and mount the interactive picker on the client.
+
+### Standalone conversion
+
+```ts
+import { convertDate } from '@spirket/datewheel/core'
+convertDate('2025-03-21', { from: 'gregory', to: 'persian' }) // 1404-01-01
+```
+
+The calendar identifiers are gregory, persian, islamic-umalqura and buddhist.
+Calculations use @internationalized/date. Month names and digits come from Intl.
+Umm al-Qura uses tabulated years 1300–1600 AH and the library's civil fallback beyond those years.
+Use min/max to constrain dates when that distinction matters.
+
+### Styling
+
+```ts
+import type { Theme } from '@spirket/datewheel/react'
+const theme: Theme = {
+  mode: 'system', // light, dark or system
+  radius: 24,
+  fontFamily: 'system-ui, sans-serif',
+  colors: { primary: '#1754ba', contrast: '#fff', selection: '#dce9ff', selected: '#142f67' }
+}
+```
+
+Set the theme in code on either component. The default is light. Legacy hybrid renders a fixed calendar. CSS custom properties work on an ancestor too.
+Available keys are --sdw-primary, --sdw-contrast, --sdw-background, --sdw-foreground,
+--sdw-muted, --sdw-selection and --sdw-selected. Check custom palettes in both modes.
+
+## Development
+
+All commands run in the project Compose service.
+
+```sh
+docker compose run --rm dev npm ci
+docker compose run --rm dev npm test
+docker compose run --rm dev npm run size
+docker compose run --rm dev npm run demo
+docker compose run --rm dev sh -c 'apt-get update && apt-get install -y --no-install-recommends chromium-headless-shell fonts-dejavu-core && CHROMIUM_PATH=/usr/bin/chromium-headless-shell npm run browser'
+```
+
+The size test bundles each consumer entry with esbuild, excluding only the framework peers,
+then measures minified gzip bytes. CSS is measured separately.
+The Nowruz reference comes from Spirket's MIT-licensed laravel-jalali testdata.
+Day, month and clock columns wrap independently when at least five options are available. Years stop at the bounds.
+
+## Full picker
+
+Run `docker compose run --rm dev npm run site` to build the full offline playground,
+API reference and downloadable package in site-dist. Open site-dist/index.html.
+
+- Choose `variant="calendar"` for a month grid, or `wheel` (default).
+  Page Up/Down navigate months and arrow keys move the day focus. weekStartsOn accepts 0 (Sunday) to 6 (Saturday).
+- Presentation is inline by default. Choose popover, bottom-sheet, or responsive for a modal trigger.
+  Responsive opens a bottom sheet below 640px. Escape and backdrop cancel the draft.
+- Use inputTimeZone, timeZone (display), and outputTimeZone with IANA identifiers for datetime values.
+  For example, inputTimeZone="UTC", timeZone="Asia/Tokyo" and outputTimeZone="UTC" display
+  2026-01-01T23:15 as 2026-01-02T08:15 and return the original UTC time after confirmation.
+  Input and display fall back to one another. Output defaults to input.
+  Only datetimes convert zones. For times without a date the zone affects Now only.
+  Values do not carry offsets. Use disambiguation="reject" (default), earlier, later or compatible for DST gaps and overlaps.
+  Supply UTC models for time-sensitive data and retain the zone separately.
+- To use only inline wheels with manual input and calendar conversion, import
+  @spirket/datewheel/react/lite or @spirket/datewheel/vue/lite and @spirket/datewheel/lite.css.
+  Omit variant, presentation, weekStartsOn and zone options on these entry points.
+
+## Standalone spinner
+
+Use the same spinner as the picker when the host manages drafts, limits and confirmation.
+
+```ts
+import { spinner } from '@spirket/datewheel/spinner'
+import '@spirket/datewheel/lite.css'
+
+const day = spinner('Day', 1, 31, 12, 1, String, updateDay, false, setMoving)
+host.replaceChildren(day)
+```
+
+Arguments are the accessible label, minimum, maximum, initial value, step, formatter,
+change callback, optional cyclic flag and optional motion callback. Changes are
+immediate. The motion callback lets a form defer confirmation until dragging and
+easing finish. Give the host a CSS `--row` height if it is outside a panel.
+
+## Custom icons, holidays and availability
+
+The full React and Vue adapters share these options. Use the same settings with
+`<DateWheel {...settings} />` in React or `<DateWheel v-bind="settings" />` in Vue.
+
+```ts
+import type { Options } from '@spirket/datewheel/react'
+// Vue projects can import Options from @spirket/datewheel/vue instead.
+const settings = {
+  variant: 'calendar',
+  icons: { confirm: '✓', cancel: '✕', calendar: '✦' },
+  holidays: [{ date: '2026-05-01', title: 'Labour Day', color: '#b44120' }],
+  weekendDays: [5, 6],
+  disabledDates: ['2026-05-18', '2026-05-19'],
+  renderDay: ({ weekend, disabled }) => disabled ? null : weekend ? '$95' : '$70'
+} satisfies Options
+```
+
+- Supply your region's holidays using Gregorian `yyyy-MM-dd` keys in the display time zone. Switching calendars preserves those dates. A holiday adds a marker, tooltip and accessible label. The last entry per date wins.
+- `disabledDates` blocks any selection containing a listed date, including the interior of a range. This applies to wheel, grid, Today and manual entry. Time-only modes ignore it. Customize the error with `messages.invalid`.
+- `weekendDays` controls highlighting separately from weekStartsOn. Sunday is 0 and Saturday is 6. Defaults are Friday for Persian and Sunday otherwise. Use [] for none.
+- `renderDay` receives DayInfo with date, day, weekday, weekend, holiday, selected, inRange and disabled. Return short text, a fresh non-interactive DOM node, or null below the day number. The day and weekend decorations appear in the grid only.
+- Icon keys are calendar, cancel, keyboard, picker, prev, next, today and confirm. Use strings or functions returning fresh trusted DOM nodes, including SVG. Supply RTL-aware arrows when overriding prev and next. Strings are text, never raw HTML. Replace callback references when data changes.
+- These options are omitted from Lite. [Try the playground](https://spirket.github.io/datewheel/#play) or see the [SVG example](https://spirket.github.io/datewheel/#customization).
