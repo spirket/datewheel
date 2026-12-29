@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.2.2
+
+- Link directly to the npm package and show installation commands for npm, pnpm, Yarn and Bun.
+- Publish tested archives through GitHub Actions with npm provenance.
+
 ## 0.2.1
 
 - Customize calendar icons and annotate days with prices or availability.

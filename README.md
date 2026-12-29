@@ -9,20 +9,20 @@ Select a date, time or range with a calendar grid or scrolling wheels. Display J
 [![Tests](https://github.com/spirket/datewheel/actions/workflows/ci.yml/badge.svg)](https://github.com/spirket/datewheel/actions/workflows/ci.yml)
 [![License](https://img.shields.io/badge/license-MIT-14694b)](https://github.com/spirket/datewheel/blob/main/LICENSE)
 ![TypeScript](https://img.shields.io/badge/TypeScript-included-2256ad)
-![Preview](https://img.shields.io/badge/preview-0.2.1-365575)
+[![npm version](https://img.shields.io/npm/v/@spirket/datewheel)](https://www.npmjs.com/package/@spirket/datewheel) [![Monthly downloads](https://img.shields.io/npm/dm/@spirket/datewheel)](https://www.npmjs.com/package/@spirket/datewheel)
 
 ![Full adapter size](https://img.shields.io/badge/gzip-under%2015%20KiB-14694b)
 
 ## Getting started
 
-Install the preview from Spirket with your preferred package manager.
+Install `@spirket/datewheel` with your preferred package manager.
 
 | Package manager | Command |
 | --- | --- |
-| npm | `npm install https://spirket.github.io/datewheel/spirket-datewheel-0.2.1.tgz` |
-| pnpm | `pnpm add https://spirket.github.io/datewheel/spirket-datewheel-0.2.1.tgz` |
-| Yarn | `yarn add https://spirket.github.io/datewheel/spirket-datewheel-0.2.1.tgz` |
-| Bun | `bun add https://spirket.github.io/datewheel/spirket-datewheel-0.2.1.tgz` |
+| npm | `npm install @spirket/datewheel` |
+| pnpm | `pnpm add @spirket/datewheel` |
+| Yarn | `yarn add @spirket/datewheel` |
+| Bun | `bun add @spirket/datewheel` |
 
 The full adapters are under 15 KiB each after minification and gzip, excluding framework peers and CSS. Import only the adapter you use. [See the size checks](https://github.com/spirket/datewheel/blob/main/tests/size.ts).
 
