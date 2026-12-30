@@ -1,8 +1,8 @@
 [![Datewheel for React and Vue](https://spirket.github.io/package-media/datewheel.gif)](https://spirket.github.io/datewheel/#play)
 
-# Datewheel
+# Datewheel — React and Vue date, time and range pickers
 
-Select a date, time or range with a calendar grid or scrolling wheels. Display Jalali dates while sending Gregorian values to your API. Keep the display time zone separate from the output zone.
+Datewheel is a TypeScript date picker for React and Vue. Choose dates on a calendar or with scrolling wheels. Show Jalali dates in the form, send Gregorian values to your API and set separate time zones for display and output.
 
 [Website](https://spirket.github.io/datewheel/) · [npm](https://www.npmjs.com/package/@spirket/datewheel) · [Playground](https://spirket.github.io/datewheel/#play) · [Documentation](https://spirket.github.io/datewheel/#docs) · [Source](https://github.com/spirket/datewheel) · [Changelog](https://github.com/spirket/datewheel/blob/main/CHANGELOG.md) · [Issues](https://github.com/spirket/datewheel/issues)
 
