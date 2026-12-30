@@ -7,6 +7,13 @@ import { DateWheel as Wheel, type Options } from "../dist/react.js";
 import { DateWheel as VueWheel } from "../dist/vue.js";
 import type { Value, CalendarId, SelectionMode } from "../dist/core.js";
 const el = (id: string) => document.getElementById(id)!;
+void fetch("https://api.npmjs.org/downloads/point/last-month/@spirket%2Fdatewheel")
+  .then(response => response.ok ? response.json() : null)
+  .then(data => {
+    if (Number.isSafeInteger(data?.downloads))
+      el("downloads").textContent = data.downloads.toLocaleString("en") + " downloads / month";
+  })
+  .catch(() => {}); // The static npm link remains usable offline.
 const result = (v: Value) => JSON.stringify(v);
 const seed: Value = ["2026-05-08", "2026-05-14"];
 createRoot(el("hero")).render(

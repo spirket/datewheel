@@ -27,8 +27,17 @@ const css = (
   })
 ).outputFiles[0].text;
 const version = JSON.parse(readFileSync("package.json", "utf8")).version;
+const { gzipSync } = await import("node:zlib");
+const sizes = await Promise.all(["react", "vue"].map(async framework => {
+  const bundle = await build({
+    entryPoints: ["dist/" + framework + ".js"], bundle: true, minify: true,
+    external: ["vue", "react"], format: "esm", write: false,
+  });
+  return gzipSync(bundle.outputFiles[0].contents).length;
+}));
 const html = readFileSync("site/index.html", "utf8")
   .replaceAll("{{version}}", version)
+  .replace("{{gzip}}", (Math.max(...sizes) / 1024).toFixed(1))
   .replace("/*JS*/", () => js.replaceAll("</script", "<\\/script"))
   .replace("/*CSS*/", () => css);
 mkdirSync("site-dist", { recursive: true });
