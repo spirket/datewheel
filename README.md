@@ -4,7 +4,7 @@
 
 Select a date, time or range with a calendar grid or scrolling wheels. Display Jalali dates while sending Gregorian values to your API. Keep the display time zone separate from the output zone.
 
-[Website](https://spirket.github.io/datewheel/) · [npm](https://www.npmjs.com/package/@spirket/datewheel) · [Playground](https://spirket.github.io/datewheel/#play) · [Documentation](https://spirket.github.io/datewheel/#docs) · [Source](https://github.com/spirket/datewheel) · [Changelog](https://github.com/spirket/datewheel/blob/main/CHANGELOG.md) · [Issues](https://github.com/spirket/datewheel/issues)
+[راهنمای فارسی](https://github.com/spirket/datewheel/blob/main/README.fa.md) · [Website](https://spirket.github.io/datewheel/) · [npm](https://www.npmjs.com/package/@spirket/datewheel) · [Playground](https://spirket.github.io/datewheel/#play) · [Documentation](https://spirket.github.io/datewheel/#docs) · [Source](https://github.com/spirket/datewheel) · [Changelog](https://github.com/spirket/datewheel/blob/main/CHANGELOG.md) · [Issues](https://github.com/spirket/datewheel/issues)
 
 [![Tests](https://github.com/spirket/datewheel/actions/workflows/ci.yml/badge.svg)](https://github.com/spirket/datewheel/actions/workflows/ci.yml)
 [![License](https://img.shields.io/badge/license-MIT-14694b)](https://github.com/spirket/datewheel/blob/main/LICENSE)

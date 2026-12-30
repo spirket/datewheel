@@ -44,3 +44,13 @@ mkdirSync("site-dist", { recursive: true });
 writeFileSync("site-dist/index.html", html);
 const file = "spirket-datewheel-" + version + ".tgz";
 copyFileSync(file, "site-dist/" + file);
+
+// The Persian guide is README.fa.md as one page.
+const { guide } = await import("./guide.ts");
+mkdirSync("site-dist/fa", { recursive: true });
+writeFileSync("site-dist/fa/index.html", guide(readFileSync("README.fa.md", "utf8"), css));
+const pages = ["", "fa/"].map((path) => "<url><loc>https://spirket.github.io/datewheel/" + path + "</loc></url>");
+writeFileSync(
+  "site-dist/sitemap.xml",
+  '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">' + pages.join("") + "</urlset>",
+);
