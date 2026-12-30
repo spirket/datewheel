@@ -13,14 +13,18 @@
 <meta property="og:title" content="Datewheel by Spirket"><meta property="og:description" content="Choose a date in one calendar and return it in another. Interactive React and Vue examples.">
 <meta property="og:image" content="https://spirket.github.io/package-media/datewheel.png">
 <meta name="twitter:card" content="summary_large_image">
+<link rel="canonical" href="https://spirket.github.io/datewheel/">
+<link rel="alternate" hreflang="en" href="https://spirket.github.io/datewheel/"><link rel="alternate" hreflang="fa" href="https://spirket.github.io/datewheel/fa/"><link rel="alternate" hreflang="x-default" href="https://spirket.github.io/datewheel/">
+<meta property="og:type" content="website"><meta property="og:url" content="https://spirket.github.io/datewheel/">
 <meta name="theme-color" content="#fcfaf1">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%23095634' rx='8'/%3E%3Ccircle cx='16' cy='16' r='8' stroke='white' stroke-width='4' fill='none'/%3E%3C/svg%3E">
+<script src="https://spirket.github.io/assets/packages-menu.js" defer></script>
 <style>/*CSS*/</style>
 </head>
 <body>
 <a class="skip" href="#play">Skip to playground</a>
-<header class="wrap"><a class="brand" href="#home"><svg width="32" height="32" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="10" fill="#115632"/><path d="M8 11h16M8 16h16M11 21h10" stroke="#fffbea" stroke-width="2.6" stroke-linecap="round"/><circle cx="21" cy="16" r="3" fill="#ffc760"/></svg> Datewheel</a>
-<nav><a href="#play">Playground</a><a href="#install">Install</a><a href="#docs">Docs</a><a href="https://www.npmjs.com/package/@spirket/datewheel">npm ↗</a><a href="https://github.com/spirket/datewheel">GitHub ↗</a></nav></header>
+<header class="wrap"><div class="names"><a class="spirket" href="https://spirket.github.io/">Spirket</a><a class="brand" href="#home"><svg width="32" height="32" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="10" fill="#115632"/><path d="M8 11h16M8 16h16M11 21h10" stroke="#fffbea" stroke-width="2.6" stroke-linecap="round"/><circle cx="21" cy="16" r="3" fill="#ffc760"/></svg> Datewheel</a></div>
+<nav><a href="#play">Playground</a><a href="#install">Install</a><a href="#docs">Docs</a><a href="https://www.npmjs.com/package/@spirket/datewheel">npm ↗</a><a href="https://github.com/spirket/datewheel">GitHub ↗</a><spirket-packages lang="en" current="datewheel"><a href="https://spirket.github.io/packages/">Packages</a></spirket-packages><a href="https://spirket.github.io/datewheel/fa/" lang="fa" hreflang="fa">فارسی</a></nav></header>
 <main id="home">
 <div class="land">
 <svg class="hills" viewBox="0 0 1500 400" preserveAspectRatio="none" aria-hidden="true">
@@ -32,7 +36,6 @@
 </svg>
 <div class="wrap hero">
 <div class="intro">
-<a class="by" href="https://spirket.github.io/">Spirket / JavaScript</a>
 <h1>Datewheel</h1>
 <p>Pick dates in the calendar your users know. Send your API the format it expects.</p>
 <div class="links"><a class="cta" href="#play">Try the playground ↘</a><a href="#docs">Read the docs →</a></div>
@@ -135,12 +138,12 @@ datetime-range   ['2025-03-21T09:00', '2025-03-22T11:00']</pre>
 <p>Use <code>inline</code> inside a page. <code>popover</code> anchors a modal dialog to its trigger, while <code>bottom-sheet</code> opens at the bottom. <code>responsive</code> switches at 640 CSS pixels. Escape or pressing the backdrop cancels.</p>
 <p>Drag or tap a wheel, scroll, or focus it and use Up/Down, Page Up/Down and Home/End. In the calendar, move with arrows, change months with Page Up/Down, and select with Enter or Space. Horizontal keys follow direction. Reduced motion skips momentum and easing.</p></article>
 <article id="shortcuts"><h3>Range shortcuts and calendar navigation</h3>
-<pre tabindex="0">import { calendarControls } from '@spirket/datewheel/controls'</pre>
-<p>const controls = calendarControls({
+<pre tabindex="0">import { calendarControls } from '@spirket/datewheel/controls'
+
+const controls = calendarControls({
   quickJump: true,
   presets: [{ label: 'Last 7 days', days: 7 }, { label: 'Last 30 days', days: 30 }],
-})
-```</p>
+})</pre>
 <p>Pass <code>controls={controls}</code> in React or <code>:controls="controls"</code> in Vue. Set <code>variant="calendar"</code> to show one month at a time. Use the previous and next arrows or jump directly to a month and year. Navigation leaves the draft unchanged.</p>
 <p>Presets work with date-range and datetime-range on grids and wheels. Each positive integer counts calendar days including today. Both endpoints use the current display time rounded down to the minute step. Supply your own localized labels. Confirmation still checks bounds, disabled days and time zones. The Lite adapter omits controls.</p>
 </article>
@@ -149,24 +152,24 @@ datetime-range   ['2025-03-21T09:00', '2025-03-22T11:00']</pre>
 <h4>React Hook Form</h4>
 <pre tabindex="0">import { useForm, useController } from 'react-hook-form'
 import { DateWheel } from '@spirket/datewheel/react'
-import { hookFormField } from '@spirket/datewheel/forms'</pre>
-<p>export function Booking() {
+import { hookFormField } from '@spirket/datewheel/forms'
+
+export function Booking() {
   const { control } = useForm({ defaultValues: { day: '2026-05-08' } })
   const { field } = useController({ name: 'day', control })
   return &lt;DateWheel {...hookFormField(field)} variant="calendar" /&gt;
-}
-```</p>
+}</pre>
 <h4>Vue and vee-validate</h4>
 <pre tabindex="0">&lt;script setup lang="ts"&gt;
 import { useField } from 'vee-validate'
 import { DateWheel } from '@spirket/datewheel/vue'
-import { veeField } from '@spirket/datewheel/forms'</pre>
-<p>const day = useField&lt;string&gt;('day', undefined, { initialValue: '2026-05-08' })
+import { veeField } from '@spirket/datewheel/forms'
+
+const day = useField&lt;string&gt;('day', undefined, { initialValue: '2026-05-08' })
 &lt;/script&gt;
 &lt;template&gt;
   &lt;DateWheel v-bind="veeField(day)" variant="calendar" /&gt;
-&lt;/template&gt;
-```</p>
+&lt;/template&gt;</pre>
 </article>
 <article id="conversion"><h3>Calendar conversion</h3>
 <p>Use <code>gregory</code>, <code>persian</code>, <code>islamic-umalqura</code> or <code>buddhist</code>. Umm al-Qura uses tabulated years 1300–1600 AH and a civil approximation outside that range. Limit dates when exact table coverage matters.</p>
