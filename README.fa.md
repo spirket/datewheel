@@ -6,6 +6,8 @@
 
 [سایت](https://spirket.github.io/datewheel/) · [npm](https://www.npmjs.com/package/@spirket/datewheel) · [آزمایشگاه](https://spirket.github.io/datewheel/#play) · [مستندات](https://spirket.github.io/datewheel/fa/) · [تغییرات](https://github.com/spirket/datewheel/blob/main/CHANGELOG.md) · [ثبت issue](https://github.com/spirket/datewheel/issues) · [همه‌ی پکیج‌ها](https://spirket.github.io/fa/packages/)
 
+<a name="install"></a>
+
 ## نصب
 
 پکیج را با ابزار دلخواه خود نصب کنید:
@@ -66,6 +68,8 @@ const period = ref<Value>(['2025-03-21T09:00', '2025-03-23T18:30'])
 
 <div dir="rtl">
 
+<a name="shortcuts"></a>
+
 ## بازه‌های آماده و جابه‌جایی در تقویم
 
 </div>
@@ -85,6 +89,8 @@ const controls = calendarControls({
 کنترل‌ها را در React با `controls={controls}` و در Vue با `:controls="controls"` به کامپوننت بدهید. برای نمایش یک ماه در هر صفحه، `variant="calendar"` بگذارید. کاربر با فلش‌های قبلی و بعدی جابه‌جا می‌شود یا مستقیم ماه و سال را انتخاب می‌کند. این جابه‌جایی انتخاب فعلی را عوض نمی‌کند.
 
 بازه‌های آماده در حالت‌های `date-range` و `datetime-range` کار می‌کنند، هم در تقویم و هم در چرخ‌ها. عدد `days` تعداد روزها را با احتساب امروز نشان می‌دهد. دو سر بازه ساعت فعلی را می‌گیرند که به پایین و تا گام دقیقه گرد شده است. متن هر بازه را خودتان بنویسید. هنگام تایید، محدوده‌ی مجاز، روزهای بسته و منطقه‌ی زمانی باز هم بررسی می‌شوند. نسخه‌ی Lite این کنترل‌ها را ندارد.
+
+<a name="forms"></a>
 
 ## اتصال به فرم
 
@@ -129,6 +135,8 @@ const day = useField<string>('day', undefined, { initialValue: '2026-05-08' })
 
 <div dir="rtl">
 
+<a name="modes"></a>
+
 ## مقدار
 
 | حالت | مقدار |
@@ -150,6 +158,8 @@ const day = useField<string>('day', undefined, { initialValue: '2026-05-08' })
 - کاربر چرخ را اسکرول می‌کند، می‌کشد یا روی یک ردیف می‌زند. با صفحه‌کلید هم فلش‌ها، Page Up، Page Down، Home و End کار می‌کنند. دکمه‌ی صفحه‌کلید، ورود عددی را باز می‌کند که رقم فارسی، عربی، تایلندی و لاتین می‌پذیرد.
 - هر دو آداپتور در سرور یک المان میزبان می‌سازند و انتخابگر را در مرورگر روی آن سوار می‌کنند.
 
+<a name="conversion"></a>
+
 ### تبدیل تاریخ بدون کامپوننت
 
 </div>
@@ -162,6 +172,8 @@ convertDate('2025-03-21', { from: 'gregory', to: 'persian' }) // 1404-01-01
 <div dir="rtl">
 
 شناسه‌ی تقویم‌ها `gregory`، `persian`، `islamic-umalqura` و `buddhist` است. محاسبه با `@internationalized/date` انجام می‌شود و نام ماه‌ها و رقم‌ها از Intl می‌آیند. تقویم ام‌القری برای سال‌های ۱۳۰۰ تا ۱۶۰۰ قمری جدول دارد و بیرون از آن تقریبی است. اگر این تفاوت مهم است، تاریخ را با `min` و `max` محدود کنید.
+
+<a name="style"></a>
 
 ### ظاهر
 
@@ -181,6 +193,8 @@ const theme: Theme = {
 
 تم را در کد به هر یک از کامپوننت‌ها بدهید. پیش‌فرض روشن است. همین رنگ‌ها را می‌توانید با متغیر CSS روی یکی از المان‌های بالاتر هم تنظیم کنید: `--sdw-primary`، `--sdw-contrast`، `--sdw-background`، `--sdw-foreground`، `--sdw-muted`، `--sdw-selection` و `--sdw-selected`. رنگ‌های خود را در هر دو حالت روشن و تیره بررسی کنید.
 
+<a name="views"></a>
+
 ## حالت‌های نمایش و منطقه‌ی زمانی
 
 - برای جدول ماه `variant="calendar"` و برای چرخ‌ها `wheel` (پیش‌فرض) را بگذارید. در تقویم، Page Up و Page Down ماه را عوض می‌کنند و فلش‌ها روز را. `weekStartsOn` از ۰ (یکشنبه) تا ۶ (شنبه) است.
@@ -189,6 +203,8 @@ const theme: Theme = {
 - فقط datetime بین منطقه‌ها تبدیل می‌شود. در حالت time، منطقه فقط روی «اکنون» اثر دارد. مقدار خروجی offset ندارد، پس منطقه را جدا نگه دارید.
 - اگر ساعت محلی به خاطر تغییر ساعت تابستانی وجود نداشته باشد یا دو بار تکرار شود، `disambiguation` تصمیم می‌گیرد: `reject` (پیش‌فرض)، `earlier`، `later` یا `compatible`.
 - برای چرخ‌های ساده‌ی داخل صفحه، نسخه‌ی Lite را از `@spirket/datewheel/react/lite` یا `@spirket/datewheel/vue/lite` همراه با `@spirket/datewheel/lite.css` وارد کنید. این نسخه گزینه‌های `variant`، `presentation`، `weekStartsOn` و منطقه‌ی زمانی را ندارد.
+
+<a name="spinner"></a>
 
 ## چرخ مستقل
 
@@ -207,6 +223,8 @@ host.replaceChildren(day)
 <div dir="rtl">
 
 ورودی‌ها به ترتیب عبارت‌اند از نام برای صفحه‌خوان، کمترین مقدار، بیشترین مقدار، مقدار اولیه، گام، تابع نمایش، تابع تغییر، چرخشی بودن (اختیاری) و تابع حرکت (اختیاری). تغییر بلافاصله اعلام می‌شود. با تابع حرکت، تایید فرم را تا پایان حرکت چرخ عقب بیندازید. اگر چرخ بیرون از پنل است، ارتفاع `--row` را در CSS تعیین کنید.
+
+<a name="customization"></a>
 
 ## آیکون، تعطیلات و روزهای بسته
 
@@ -235,6 +253,8 @@ const settings = {
 - **`renderDay`:** اطلاعات روز را می‌گیرد و متن کوتاه، یک المان DOM تازه یا null برمی‌گرداند که زیر عدد روز می‌آید. این مورد و رنگ آخر هفته فقط در تقویم دیده می‌شوند.
 - **آیکون‌ها:** کلیدها calendar، cancel، keyboard، picker، prev، next، today و confirm هستند. رشته یا تابعی بدهید که یک المان DOM تازه برمی‌گرداند. رشته همیشه متن است و HTML نمی‌پذیرد. اگر prev و next را عوض می‌کنید، جهت فلش را برای راست‌به‌چپ هم درست کنید.
 - نسخه‌ی Lite این گزینه‌ها را ندارد.
+
+<a name="development"></a>
 
 ## توسعه‌ی پکیج
 

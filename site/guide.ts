@@ -16,7 +16,9 @@ const inline = (text: string): string =>
     .replace(/\*\*(.+?)\*\*/g, "<b>$1</b>");
 
 export function guide(markdown: string, css: string) {
-  const titles: string[] = [];
+  // A heading takes its address from the <a name> above it, so both languages have the same addresses.
+  const titles: [string, string][] = [];
+  let name = "";
   const blocks = markdown
     .replace(/^<\/?div.*>$/gm, "")
     .split(/(^```[\s\S]*?^```$)/m)
@@ -28,10 +30,20 @@ export function guide(markdown: string, css: string) {
     .map((block) => {
       if (block.startsWith("```"))
         return '<pre dir="ltr" tabindex="0"><code>' + escape(block.split("\n").slice(1, -1).join("\n")) + "</code></pre>";
-      if (block.startsWith("### ")) return "<h3>" + inline(block.slice(4)) + "</h3>";
+      const anchor = block.match(/^<a name="([a-z]+)"><\/a>$/);
+      if (anchor) {
+        name = anchor[1]!;
+        return "";
+      }
+      const id = name && ` id="${name}"`;
+      if (block.startsWith("### ")) {
+        name = "";
+        return `<h3${id}>` + inline(block.slice(4)) + "</h3>";
+      }
       if (block.startsWith("## ")) {
-        titles.push(block.slice(3));
-        return `<h2 id="s${titles.length}">` + inline(block.slice(3)) + "</h2>";
+        titles.push([name, block.slice(3)]);
+        name = "";
+        return `<h2${id}>` + inline(block.slice(3)) + "</h2>";
       }
       if (block.startsWith("| ")) {
         const [head, , ...rows] = block.split("\n").map((row) => row.split("|").slice(1, -1).map((cell) => inline(cell.trim())));
@@ -61,9 +73,9 @@ export function guide(markdown: string, css: string) {
 <script src="https://spirket.github.io/assets/packages-menu.js" defer></script>
 <style>${css}</style></head>
 <body><header class="wrap"><div class="names"><a class="spirket" href="https://spirket.github.io/fa/">اسپرکت</a><a class="brand" href="../">Datewheel</a></div>
-<nav><a href="../#play">آزمایشگاه</a><a href="#s1">نصب</a><a href="https://www.npmjs.com/package/@spirket/datewheel">npm</a><a href="https://github.com/spirket/datewheel">GitHub</a><spirket-packages lang="fa" current="datewheel"><a href="https://spirket.github.io/fa/packages/">پکیج‌ها</a></spirket-packages><a href="../" lang="en" hreflang="en">English</a></nav></header>
+<nav><a href="../#play">آزمایشگاه</a><a href="#install">نصب</a><a href="https://www.npmjs.com/package/@spirket/datewheel">npm</a><a href="https://github.com/spirket/datewheel">GitHub</a><spirket-packages lang="fa" current="datewheel"><a href="https://spirket.github.io/fa/packages/">پکیج‌ها</a></spirket-packages><a href="../" lang="en" hreflang="en">English</a></nav></header>
 <main class="wrap manual"><h1>${escape(title!.slice(2))}</h1><p>${inline(summary)}</p>
-<div class="docs"><aside>${titles.map((name, i) => `<a href="#s${i + 1}">${inline(name)}</a>`).join("")}</aside><div class="guide">
+<div class="docs"><aside>${titles.map(([to, title]) => `<a href="#${to}">${inline(title)}</a>`).join("")}</aside><div class="guide">
 ${body}
 </div></div></main></body></html>
 `;
