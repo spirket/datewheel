@@ -170,7 +170,7 @@ test("site, calendar navigation, range, modal surfaces and touch", async () => {
           type: "touchEnd",
           touchPoints: [],
         });
-      } else await day.press("ArrowDown");
+      } else await day.press("ArrowUp");
       await expect(day).toHaveAttribute("aria-valuenow", String(before + 1));
       await host.locator(".sdw-confirm").tap();
       await expect(host.locator("dialog")).toBeHidden();
