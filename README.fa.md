@@ -68,6 +68,111 @@ const period = ref<Value>(['2025-03-21T09:00', '2025-03-23T18:30'])
 
 <div dir="rtl">
 
+<a name="nextjs"></a>
+
+## Next.js
+
+تاریخ را در یک client component نگه دارید. با `name`، فرم آن را به Server Action می‌فرستد.
+
+</div>
+
+```tsx
+// app/booking/form.tsx
+'use client'
+
+import { useState } from 'react'
+import { DateWheel } from '@spirket/datewheel/react'
+import type { Value } from '@spirket/datewheel'
+import '@spirket/datewheel/style.css'
+import { book } from './actions'
+
+export function BookingForm() {
+  const [day, setDay] = useState<Value>('2027-03-21')
+  return (
+    <form action={book}>
+      <DateWheel name="day" value={day} onChange={setDay} variant="calendar" displayCalendar="persian" locale="fa-IR" />
+      <button>رزرو</button>
+    </form>
+  )
+}
+```
+
+<div dir="rtl">
+
+تابع `convertDate` و بقیه‌ی `@spirket/datewheel/core` در سرور هم کار می‌کنند.
+
+</div>
+
+```ts
+// app/booking/actions.ts
+'use server'
+
+import { convertDate } from '@spirket/datewheel/core'
+
+export async function book(form: FormData) {
+  const day = String(form.get('day')) // 2027-03-21
+  const jalali = convertDate(day, { from: 'gregory', to: 'persian' }) // 1406-01-01
+  // رزرو را اینجا ذخیره کنید.
+}
+```
+
+<div dir="rtl">
+
+سرور یک المان خالی می‌فرستد و انتخابگر بعد از بارگذاری جاوااسکریپت صفحه در آن ظاهر می‌شود. اگر انتخابگر داخل خود صفحه است، برای المان دور آن `min-height` بگذارید تا صفحه در آن لحظه جابه‌جا نشود. گزینه‌هایی که تابع هستند، مانند `disabledDates` و `onChange`، به client component نیاز دارند.
+
+<a name="nuxt"></a>
+
+## Nuxt
+
+فایل استایل را به تنظیمات Nuxt اضافه کنید و انتخابگر را در هر صفحه‌ای به کار ببرید. به `<ClientOnly>` یا پلاگین نیازی نیست.
+
+</div>
+
+```ts
+// nuxt.config.ts
+export default defineNuxtConfig({
+  css: ['@spirket/datewheel/style.css'],
+})
+```
+
+```vue
+<!-- app/pages/booking.vue -->
+<script setup lang="ts">
+import { DateWheel } from '@spirket/datewheel/vue'
+import type { Value } from '@spirket/datewheel'
+
+const day = ref<Value>('2027-03-21')
+const book = () => $fetch('/api/bookings', { method: 'POST', body: { day: day.value } })
+</script>
+
+<template>
+  <form @submit.prevent="book">
+    <DateWheel v-model="day" variant="calendar" display-calendar="persian" locale="fa-IR" />
+    <button>رزرو</button>
+  </form>
+</template>
+```
+
+<div dir="rtl">
+
+تابع `convertDate` و بقیه‌ی `@spirket/datewheel/core` در مسیرهای سرور هم کار می‌کنند.
+
+</div>
+
+```ts
+// server/api/bookings.post.ts
+import { convertDate } from '@spirket/datewheel/core'
+
+export default defineEventHandler(async (event) => {
+  const { day } = await readBody<{ day: string }>(event)
+  return { day, jalali: convertDate(day, { from: 'gregory', to: 'persian' }) }
+})
+```
+
+<div dir="rtl">
+
+سرور یک المان خالی می‌فرستد و انتخابگر بعد از بارگذاری جاوااسکریپت صفحه در آن ظاهر می‌شود. اگر انتخابگر داخل خود صفحه است، برای المان دور آن `min-height` بگذارید تا صفحه در آن لحظه جابه‌جا نشود.
+
 <a name="shortcuts"></a>
 
 ## بازه‌های آماده و جابه‌جایی در تقویم

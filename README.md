@@ -67,6 +67,91 @@ const period = ref<Value>(['2025-03-21T09:00', '2025-03-23T18:30'])
 </template>
 ```
 
+## Next.js
+
+Keep the date in a client component. With `name`, the form sends it to a Server Action.
+
+```tsx
+// app/booking/form.tsx
+'use client'
+
+import { useState } from 'react'
+import { DateWheel } from '@spirket/datewheel/react'
+import type { Value } from '@spirket/datewheel'
+import '@spirket/datewheel/style.css'
+import { book } from './actions'
+
+export function BookingForm() {
+  const [day, setDay] = useState<Value>('2027-03-21')
+  return (
+    <form action={book}>
+      <DateWheel name="day" value={day} onChange={setDay} variant="calendar" />
+      <button>Book</button>
+    </form>
+  )
+}
+```
+
+`convertDate` and the rest of `@spirket/datewheel/core` also run on the server.
+
+```ts
+// app/booking/actions.ts
+'use server'
+
+import { convertDate } from '@spirket/datewheel/core'
+
+export async function book(form: FormData) {
+  const day = String(form.get('day')) // 2027-03-21
+  const jalali = convertDate(day, { from: 'gregory', to: 'persian' }) // 1406-01-01
+  // Save the booking here.
+}
+```
+
+The server sends an empty element, and the picker appears in it when the page has loaded its JavaScript. For an inline picker, give the element around it a `min-height`, so that the page doesn't move at that moment. Options that are functions, such as `disabledDates` and `onChange`, need a client component.
+
+## Nuxt
+
+Add the stylesheet to the Nuxt config, and use the picker in any page. It needs no `<ClientOnly>` and no plugin.
+
+```ts
+// nuxt.config.ts
+export default defineNuxtConfig({
+  css: ['@spirket/datewheel/style.css'],
+})
+```
+
+```vue
+<!-- app/pages/booking.vue -->
+<script setup lang="ts">
+import { DateWheel } from '@spirket/datewheel/vue'
+import type { Value } from '@spirket/datewheel'
+
+const day = ref<Value>('2027-03-21')
+const book = () => $fetch('/api/bookings', { method: 'POST', body: { day: day.value } })
+</script>
+
+<template>
+  <form @submit.prevent="book">
+    <DateWheel v-model="day" variant="calendar" />
+    <button>Book</button>
+  </form>
+</template>
+```
+
+`convertDate` and the rest of `@spirket/datewheel/core` also run in the server routes.
+
+```ts
+// server/api/bookings.post.ts
+import { convertDate } from '@spirket/datewheel/core'
+
+export default defineEventHandler(async (event) => {
+  const { day } = await readBody<{ day: string }>(event)
+  return { day, jalali: convertDate(day, { from: 'gregory', to: 'persian' }) }
+})
+```
+
+The server sends an empty element, and the picker appears in it when the page has loaded its JavaScript. For an inline picker, give the element around it a `min-height`, so that the page doesn't move at that moment.
+
 ## Range shortcuts and calendar navigation
 
 ```ts
