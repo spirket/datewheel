@@ -554,3 +554,25 @@ test("one day takes Tab, Persian months read in order and the trigger shows the 
   assert.equal(trigger.textContent, "انتخاب تاریخ");
   update.destroy();
 });
+
+test("a limit between two minute steps and an empty form field are valid", async () => {
+  const step = { mode: "datetime", minuteStep: 15 } as const;
+  let result: Value = "";
+  const onChange = (v: Value) => {
+    result = v;
+  };
+  const host = create();
+  mount(host, { ...step, max: "2025-03-12T23:59", onChange });
+  click(host, "confirm");
+  assert.equal(result, "2025-03-12T23:45");
+  mount(host, { ...step, min: "2099-03-12T14:37", onChange });
+  click(host, "confirm");
+  assert.equal(result, "2099-03-12T14:45");
+  assert.throws(
+    () => mount(host, { ...step, value: "2025-03-12T10:07" }),
+    /Minute outside step/,
+  );
+  const { hookFormField } = await import("../dist/forms.js");
+  const field = { value: "", onChange() {}, onBlur() {} };
+  assert.equal(hookFormField(field).value, undefined);
+});

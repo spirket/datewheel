@@ -1,5 +1,17 @@
 # Changelog
 
+## 0.4.1
+
+- `min` and `max` can be between two minute steps, such as 23:59 with `minuteStep={15}`. They no longer throw.
+- Escape in a picker no longer closes the application's own dialog around it.
+- A drag that ends outside a popover, such as selecting text, no longer closes it and discards the draft.
+- The arrow keys stop at the last selectable day instead of losing the focus.
+- The year field keeps the focus after Enter, and the keyboard button no longer moves it there.
+- A popover opens on the month of its value again after you confirm the same value.
+- In a right-to-left page a popover opens next to its button, lined up with its right edge, and no longer at the edge of the window.
+- The form helpers accept an empty string as a field without a value.
+- A range that ends in the first column has no stray edge, a selected day with a price stays round, and the Persian AM/PM label has its dot on the right side.
+
 ## 0.4.0
 
 - The trigger of a popover or bottom sheet shows the current value. Without a value it keeps its label.

@@ -49,6 +49,14 @@ export function dateOf({ year, month, day }: Fields, calendar: CalendarId) {
   return new CalendarDate(calendars[calendar], year, month, day);
 }
 
+/** @internal */
+export function withDate(
+  value: Fields,
+  { year, month, day }: Pick<Fields, "year" | "month" | "day">,
+): Fields {
+  return { ...value, year, month, day };
+}
+
 export function serialize(value: Fields, mode: Mode) {
   const pad = (v: number) => String(v).padStart(2, "0");
   const date = [
@@ -90,8 +98,7 @@ export function convert(
   const target = toCalendar(origin, calendars[to]);
   if (target.era === "BC" || target.year > 9999 || origin.compare(target) !== 0)
     throw new RangeError("Date outside target calendar");
-  const { year, month, day } = target;
-  return { ...value, year, month, day };
+  return withDate(value, target);
 }
 
 export function convertDate(

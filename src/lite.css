@@ -171,6 +171,7 @@
   color: var(--sdw-foreground, var(--ink));
 }
 .sdw-period {
+  unicode-bidi: plaintext;
   align-self: center;
   z-index: 1;
 }

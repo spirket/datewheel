@@ -7,6 +7,7 @@ import {
   type DateFormat,
   parse,
   serialize,
+  withDate,
   dateOf,
   type Fields,
   type Mode,
@@ -122,17 +123,13 @@ export function mount(host: HTMLElement, props: Props, extra?: Extras) {
     step: number;
   let min: string | undefined, max: string | undefined;
   function current() {
-    const now = new Date();
-    const fields =
-      extra && zone()
-        ? extra.localNow(zone())
-        : parse(
-            new Date(+now - now.getTimezoneOffset() * 6e4)
-              .toISOString()
-              .slice(0, 16),
-            "datetime",
-            "gregory",
-          );
+    // Swedish writes a date as 2025-03-21 09:30:00.
+    const now = new Date().toLocaleString("sv", { timeZone: zone() });
+    const fields = parse(
+      now.slice(0, 16).replace(" ", "T"),
+      "datetime",
+      "gregory",
+    );
     fields.minute -= fields.minute % step;
     return mode === "time" ? fields : convert(fields, "gregory", display);
   }
@@ -148,17 +145,20 @@ export function mount(host: HTMLElement, props: Props, extra?: Extras) {
       mode,
       source,
     );
-    const result = translate(
+    return translate(
       value,
       source,
       display,
       external ? sourceZone() : zone(),
       zone(),
     );
-    if (result.minute % step) throw new RangeError("Minute outside step");
-    return result;
   }
   const decode = (v: string) => read(v, input, options.inputFormat, true);
+  // Only a value has to be on a step. A limit can be between two, such as 23:59.
+  function onStep(value: Fields) {
+    if (value.minute % step) throw new RangeError("Minute outside step");
+    return value;
+  }
   function bounds() {
     min = options.min && serialize(decode(options.min), mode);
     max = options.max && serialize(decode(options.max), mode);
@@ -196,12 +196,22 @@ export function mount(host: HTMLElement, props: Props, extra?: Extras) {
       throw new RangeError("Set timeZone for outputTimeZone");
     bounds();
     const initial = serialize(current(), mode);
-    const fallback =
-      min && initial < min ? min : max && initial > max ? max : initial;
+    const early = min && initial < min;
+    const fallback = () => {
+      const item = read(
+        early ? min! : max && initial > max ? max : initial,
+        display,
+      );
+      item.minute = Math.min(
+        60 - step,
+        Math[early ? "ceil" : "floor"](item.minute / step) * step,
+      );
+      return item;
+    };
     draft =
       raw === undefined
-        ? Array.from({ length: range ? 2 : 1 }, () => read(fallback, display))
-        : [raw].flat().map(decode);
+        ? Array.from({ length: range ? 2 : 1 }, fallback)
+        : [raw].flat().map((v) => onStep(decode(v)));
     index = 0;
     manual = false;
     clock = mode === "time";
@@ -236,6 +246,8 @@ export function mount(host: HTMLElement, props: Props, extra?: Extras) {
     panel.onkeydown = (e) => {
       if (e.key === "Escape") {
         e.stopPropagation();
+        // The browser would also close the application's own dialog around this one.
+        e.preventDefault();
         cancel();
       }
     };
@@ -245,11 +257,8 @@ export function mount(host: HTMLElement, props: Props, extra?: Extras) {
     const toggle = action("toggle", "", () => {
       manual = !manual;
       render();
-      panelInput();
+      host.querySelector<HTMLElement>(".sdw-input")?.focus();
     });
-    function panelInput() {
-      host.querySelector("input")?.focus();
-    }
     const [svg, path] = ["svg", "path"].map((tag) =>
       document.createElementNS("http://www.w3.org/2000/svg", tag),
     );
@@ -263,8 +272,8 @@ export function mount(host: HTMLElement, props: Props, extra?: Extras) {
     );
     svg.append(path);
     toggle.append(svg);
-    toggle.setAttribute("aria-label", manual ? l.wheel : l.type);
     toggle.title = manual ? l.wheel : l.type;
+    toggle.setAttribute("aria-label", toggle.title);
     header.append(
       close,
       element(
@@ -307,6 +316,9 @@ export function mount(host: HTMLElement, props: Props, extra?: Extras) {
             ),
       );
       view.close();
+      // Show the month of the value again, also when it is the same value.
+      page = undefined;
+      render();
       options.onChange?.(range ? [result[0], result[1]] : result[0]);
     });
     const words =
@@ -383,7 +395,9 @@ export function mount(host: HTMLElement, props: Props, extra?: Extras) {
       field.value = shown(value);
       field.oninput = () => {
         try {
-          draft[index] = read(field.value, display, options.displayFormat);
+          draft[index] = onStep(
+            read(field.value, display, options.displayFormat),
+          );
           validate();
           field.removeAttribute("aria-invalid");
         } catch {
@@ -443,8 +457,7 @@ export function mount(host: HTMLElement, props: Props, extra?: Extras) {
                 serialize(next, "date") < serialize(draft[0], "date")
               ) {
                 // Grid clicks change the day only. Keep both endpoint times.
-                const { year, month, day } = next;
-                draft[0] = { ...draft[0], year, month, day };
+                draft[0] = withDate(draft[0], next);
               } else {
                 draft[index] = next;
               }
@@ -529,9 +542,9 @@ export function mount(host: HTMLElement, props: Props, extra?: Extras) {
             });
             const part = period
               .formatToParts(Date.UTC(2025, 0, 1, value.hour))
-              .find((p) => p.type === "dayPeriod")?.value;
+              .find((p) => p.type === "dayPeriod")!.value;
             tracks.append(
-              action("period", part ?? (value.hour < 12 ? "AM" : "PM"), () => {
+              action("period", part, () => {
                 value.hour = (value.hour + 12) % 24;
                 render();
               }),
