@@ -319,3 +319,60 @@ test("both frameworks apply, serialize and clear all five day and icon options",
     await b.close();
   }
 });
+
+test("the guide has the same pages in both languages, and old links open them", async () => {
+  const { existsSync, readdirSync, readFileSync } = await import("node:fs");
+  const { createServer } = await import("node:http");
+  const list = (path: string) =>
+    readdirSync(path, { withFileTypes: true })
+      .filter((entry) => entry.isDirectory() && entry.name !== "fa")
+      .map((entry) => entry.name);
+  expect(list("site-dist/fa")).toEqual(list("site-dist"));
+  const files = createServer((request, response) => {
+    const path = "site-dist" + request.url!.replace(/\/$/, "/index.html");
+    response.writeHead(existsSync(path) ? 200 : 404, {
+      "content-type": path.endsWith(".css") ? "text/css" : path.endsWith(".svg") ? "image/svg+xml" : "text/html",
+    });
+    response.end(existsSync(path) ? readFileSync(path) : "");
+  });
+  await new Promise<void>((done) => files.listen(0, "127.0.0.1", done));
+  const url = (path: string) =>
+    `http://127.0.0.1:${(files.address() as { port: number }).port}/${path}`;
+  const b = await chromium.launch({
+    executablePath: process.env.CHROMIUM_PATH,
+  });
+  try {
+    const page = await b.newPage({ viewport: { width: 360, height: 800 } });
+    page.setDefaultTimeout(3000);
+    await page.route(/^https:/, (route) => route.abort());
+    for (const folder of ["", "fa/"])
+      for (const name of list("site-dist")) {
+        await page.goto(url(folder + name + "/"));
+        await expect(page.locator("h1")).toHaveCount(1);
+        await expect(page.locator(".manual aside [aria-current]")).toHaveCount(1);
+        expect(
+          await page.evaluate(() => document.documentElement.scrollWidth),
+        ).toBeLessThanOrEqual(360);
+        const links = await page
+          .locator("a[href^='.']")
+          .evaluateAll((all) =>
+            all.map((a) => (a as HTMLAnchorElement).pathname),
+          );
+        for (const link of links)
+          expect(existsSync("site-dist" + link + "index.html"), link).toBe(true);
+      }
+    for (const [from, to] of [
+      ["#modes", "modes/"],
+      ["#quickstart", "install/"],
+      ["fa/#forms", "fa/forms/"],
+      ["fa/", "fa/install/"],
+    ] as const) {
+      await page.goto("about:blank");
+      await page.goto(url(from), { waitUntil: "commit" });
+      await expect(page).toHaveURL(url(to));
+    }
+  } finally {
+    files.close();
+    await b.close();
+  }
+});
