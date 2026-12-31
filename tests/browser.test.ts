@@ -1,4 +1,4 @@
-import { chromium } from "@playwright/test";
+import { launch } from "./launch.ts";
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { pathToFileURL } from "node:url";
@@ -6,9 +6,7 @@ import { readFileSync } from "node:fs";
 import { build } from "esbuild";
 import type { Props } from "../dist/picker.js";
 test("React and Vue browser interactions", async () => {
-  const browser = await chromium.launch({
-    executablePath: process.env.CHROMIUM_PATH,
-  });
+  const browser = await launch();
   try {
     const page = await browser.newPage({
       viewport: { width: 980, height: 850 },
@@ -169,9 +167,7 @@ test("focus, limits and closing in dialogs, with the keyboard and the pointer", 
     globalName: "Datewheel",
     write: false,
   });
-  const browser = await chromium.launch({
-    executablePath: process.env.CHROMIUM_PATH,
-  });
+  const browser = await launch();
   try {
     const page = await browser.newPage({
       viewport: { width: 1000, height: 700 },
