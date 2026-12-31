@@ -31,25 +31,10 @@ export function vueAdapter(extra?: typeof import("./extras.js")) {
     },
     {
       name: "DateWheel",
-      props: [
-        "modelValue",
-        ...(extra?.fullProps ?? []),
-        "mode",
-        "inputCalendar",
-        "inputFormat",
-        "displayFormat",
-        "outputFormat",
-        "hourCycle",
-        "displayCalendar",
-        "outputCalendar",
-        "direction",
-        "locale",
-        "theme",
-        "minuteStep",
-        "min",
-        "max",
-        "messages",
-      ],
+      props: (
+        "modelValue mode inputCalendar inputFormat displayFormat outputFormat hourCycle displayCalendar outputCalendar direction locale theme minuteStep min max messages" +
+        (extra?.fullProps ?? "")
+      ).split(" ") as (keyof VueProps)[],
       emits: { "update:modelValue": (_v: Value) => true, cancel: () => true },
     },
   );

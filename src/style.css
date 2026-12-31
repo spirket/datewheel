@@ -76,6 +76,8 @@
 .sdw-days {
   display: grid;
   grid-template-columns: repeat(7, minmax(0, 1fr));
+  /* Six weeks in every month, so that the arrows stay under the pointer. */
+  grid-template-rows: auto repeat(6, clamp(34px, 11cqi, 42px));
   align-items: center;
   text-align: center;
   row-gap: 2px;
@@ -187,14 +189,56 @@
   background: #10251877;
 }
 @media (prefers-reduced-motion: no-preference) {
-  .sdw-dialog[open][data-sheet="true"] {
-    animation: sdw-in 0.22s ease-out;
+  .sdw-dialog,
+  .sdw-dialog::backdrop {
+    opacity: 0;
+    transition: 0.22s cubic-bezier(0.2, 0.8, 0.2, 1) allow-discrete;
+    transition-property: opacity, translate, display, overlay;
   }
-  @keyframes sdw-in {
-    from {
-      transform: translateY(100%);
+  .sdw-dialog {
+    translate: 0 8px;
+  }
+  .sdw-dialog[data-sheet="true"] {
+    opacity: 1;
+    translate: 0 100%;
+  }
+  .sdw-dialog[open],
+  .sdw-dialog[open]::backdrop {
+    opacity: 1;
+    translate: 0;
+  }
+  @starting-style {
+    .sdw-dialog[open],
+    .sdw-dialog[open]::backdrop {
+      opacity: 0;
+    }
+    .sdw-dialog[open] {
+      translate: 0 8px;
+    }
+    .sdw-dialog[open][data-sheet="true"] {
+      opacity: 1;
+      translate: 0 100%;
     }
   }
+  [data-turn] .sdw-days {
+    animation: sdw-turn 0.2s ease-out;
+  }
+  [data-turn="prev"],
+  [dir="rtl"] [data-turn="next"] {
+    --turn: -14px;
+  }
+  [dir="rtl"] [data-turn="prev"] {
+    --turn: 14px;
+  }
+  @keyframes sdw-turn {
+    from {
+      opacity: 0;
+      translate: var(--turn, 14px);
+    }
+  }
+}
+.sdw-dialog:not([open]) {
+  pointer-events: none;
 }
 .sdw-left:before {
   border-start-start-radius: 32px;

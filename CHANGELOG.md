@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.4.0
+
+- The trigger of a popover or bottom sheet shows the current value. Without a value it keeps its label.
+- Popovers and bottom sheets animate when they open and close, and a month slides in from its own side. Reduced motion turns this off.
+- The calendar keeps the height of six weeks, so a popover no longer jumps while you go through the months.
+- One day takes the Tab key and the arrow keys reach the others, so Tab no longer stops at every day.
+- Persian months read "فروردین ۱۴۰۴" instead of "۱۴۰۴ فروردین", and have no era in other languages.
+
 ## 0.3.1
 
 - Show a single month with previous and next arrows. Keep optional month and year controls and range presets. Remove the two-month option.

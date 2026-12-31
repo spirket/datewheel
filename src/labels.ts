@@ -10,46 +10,32 @@ const translations = {
   ja: "日付を選択|時刻を選択|日時|今日|現在|確定|キャンセル|入力|ホイール|開始|終了|年|月|日|時|分|無効な値|範囲を確認してください",
   th: "เลือกวันที่|เลือกเวลา|วันที่และเวลา|วันนี้|ตอนนี้|ยืนยัน|ยกเลิก|พิมพ์|วงล้อ|เริ่ม|สิ้นสุด|ปี|เดือน|วัน|ชั่วโมง|นาที|ค่าไม่ถูกต้อง|ตรวจสอบช่วง",
 };
+const keys =
+  "date|time|datetime|today|now|confirm|cancel|type|wheel|start|end|year|month|day|hour|minute|invalid|range";
+type Label =
+  | "date"
+  | "time"
+  | "datetime"
+  | "today"
+  | "now"
+  | "confirm"
+  | "cancel"
+  | "type"
+  | "wheel"
+  | "start"
+  | "end"
+  | "year"
+  | "month"
+  | "day"
+  | "hour"
+  | "minute"
+  | "invalid"
+  | "range";
 export function labels(locale: string) {
-  const key = locale as keyof typeof translations;
-  const [
-    date,
-    time,
-    datetime,
-    today,
-    now,
-    confirm,
-    cancel,
-    type,
-    wheel,
-    start,
-    end,
-    year,
-    month,
-    day,
-    hour,
-    minute,
-    invalid,
-    range,
-  ] = (translations[key] ?? translations.en).split("|");
-  return {
-    date,
-    time,
-    datetime,
-    today,
-    now,
-    confirm,
-    cancel,
-    type,
-    wheel,
-    start,
-    end,
-    year,
-    month,
-    day,
-    hour,
-    minute,
-    invalid,
-    range,
-  };
+  const text = (
+    translations[locale as keyof typeof translations] ?? translations.en
+  ).split("|");
+  return Object.fromEntries(
+    keys.split("|").map((key, i) => [key, text[i]]),
+  ) as Record<Label, string>;
 }

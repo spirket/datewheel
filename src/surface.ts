@@ -13,6 +13,7 @@ export function surface(host: HTMLElement) {
     kind: Presentation,
     text: string,
     cancel: () => void,
+    chosen?: string,
   ) {
     if (kind === "inline") {
       if (dialog) {
@@ -27,7 +28,8 @@ export function surface(host: HTMLElement) {
     const opener = (trigger ??= document.createElement("button"));
     opener.type = "button";
     opener.className = "sdw-trigger";
-    opener.textContent = text;
+    opener.textContent = chosen ?? text;
+    opener.title = chosen ? text : "";
     opener.lang = panel.lang;
     opener.dir = panel.dir;
     opener.style.background = panel.style.getPropertyValue("--sdw-primary");
@@ -59,6 +61,8 @@ export function surface(host: HTMLElement) {
         Math.max(8, Math.min(top, innerHeight - height - 8)) + "px";
     }
     opener.onclick = () => {
+      // The opening animation starts from the kind of surface.
+      place();
       box.showModal();
       opener.setAttribute("aria-expanded", "true");
       place();

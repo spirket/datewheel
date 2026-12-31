@@ -126,13 +126,13 @@ export function mount(host: HTMLElement, props: Props, extra?: Extras) {
     const fields =
       extra && zone()
         ? extra.localNow(zone())
-        : {
-            year: now.getFullYear(),
-            month: now.getMonth() + 1,
-            day: now.getDate(),
-            hour: now.getHours(),
-            minute: now.getMinutes(),
-          };
+        : parse(
+            new Date(+now - now.getTimezoneOffset() * 6e4)
+              .toISOString()
+              .slice(0, 16),
+            "datetime",
+            "gregory",
+          );
     fields.minute -= fields.minute % step;
     return mode === "time" ? fields : convert(fields, "gregory", display);
   }
@@ -201,7 +201,7 @@ export function mount(host: HTMLElement, props: Props, extra?: Extras) {
     draft =
       raw === undefined
         ? Array.from({ length: range ? 2 : 1 }, () => read(fallback, display))
-        : (typeof raw === "string" ? [raw] : raw).map(decode);
+        : [raw].flat().map(decode);
     index = 0;
     manual = false;
     clock = mode === "time";
@@ -250,9 +250,9 @@ export function mount(host: HTMLElement, props: Props, extra?: Extras) {
     function panelInput() {
       host.querySelector("input")?.focus();
     }
-    const ns = "http://www.w3.org/2000/svg";
-    const svg = document.createElementNS(ns, "svg");
-    const path = document.createElementNS(ns, "path");
+    const [svg, path] = ["svg", "path"].map((tag) =>
+      document.createElementNS("http://www.w3.org/2000/svg", tag),
+    );
     svg.setAttribute("viewBox", "0 0 24 24");
     svg.setAttribute("aria-hidden", "true");
     path.setAttribute(
@@ -270,15 +270,13 @@ export function mount(host: HTMLElement, props: Props, extra?: Extras) {
       element(
         "strong",
         "title",
-        range && mode === "date" && lang === "fa"
-          ? index
-            ? "تا چه روزی؟"
-            : "از چه روزی؟"
-          : range && mode === "date" && lang === "en"
-            ? index
-              ? "End date"
-              : "Start date"
-            : l[mode],
+        (range &&
+          mode === "date" &&
+          {
+            fa: ["از چه روزی؟", "تا چه روزی؟"],
+            en: ["Start date", "End date"],
+          }[lang]?.[index]) ||
+          l[mode],
       ),
     );
     header.append(toggle);
@@ -311,8 +309,8 @@ export function mount(host: HTMLElement, props: Props, extra?: Extras) {
       view.close();
       options.onChange?.(range ? [result[0], result[1]] : result[0]);
     });
-    const dateLabel =
-      grid && mode === "date"
+    const words =
+      mode === "date"
         ? new Intl.DateTimeFormat(locale, {
             calendar: display,
             day: "numeric",
@@ -321,6 +319,11 @@ export function mount(host: HTMLElement, props: Props, extra?: Extras) {
             timeZone: "UTC",
           })
         : undefined;
+    const dateLabel = grid ? words : undefined;
+    const brief = (item: Fields, label = dateLabel) =>
+      label
+        ? label.format(dateOf(item, display).toDate("UTC"))
+        : shown(item).replace("T", " ");
     function validate(bad = false) {
       const parts = draft.map((item) => serialize(item, mode));
       const invalid =
@@ -340,12 +343,7 @@ export function mount(host: HTMLElement, props: Props, extra?: Extras) {
       }
       panel
         .querySelectorAll(".sdw-summary")
-        .forEach(
-          (el, i) =>
-            (el.textContent = dateLabel
-              ? dateLabel.format(dateOf(draft[i], display).toDate("UTC"))
-              : shown(draft[i]).replace("T", " ")),
-        );
+        .forEach((el, i) => (el.textContent = brief(draft[i])));
       for (const part of ["date", "time"] as const) {
         const tab = panel.querySelector(".sdw-" + part);
         if (tab) tab.textContent = shown(draft[index], part);
@@ -355,13 +353,13 @@ export function mount(host: HTMLElement, props: Props, extra?: Extras) {
     }
     if (range) {
       const group = element("div", "group");
-      draft.forEach((v, i) => {
+      draft.forEach((_, i) => {
         const tab = action("endpoint" + i, i ? l.end : l.start, () => {
           page = undefined;
           index = i;
           render();
         });
-        const summary = element("bdi", "summary", shown(v).replace("T", " "));
+        const summary = element("bdi", "summary");
         summary.dir = dateLabel ? panel.dir : "ltr";
         tab.append(summary);
         tab.setAttribute("aria-pressed", String(index === i));
@@ -423,6 +421,7 @@ export function mount(host: HTMLElement, props: Props, extra?: Extras) {
               : 1);
         panel.append(
           extra!.calendarGrid({
+            host,
             custom: options,
             value,
             page: page ?? value,
@@ -503,9 +502,8 @@ export function mount(host: HTMLElement, props: Props, extra?: Extras) {
             show,
             (n) => {
               value[key] = half ? (n % 12) + (value.hour >= 12 ? 12 : 0) : n;
-              if (key === "year" || key === "month")
-                value.day = dateOf(value, display).day;
               if (key === "year" || key === "month") {
+                value.day = dateOf(value, display).day;
                 const old = tracks.querySelector("[data-key=day]");
                 if (old) {
                   column("day");
@@ -580,7 +578,18 @@ export function mount(host: HTMLElement, props: Props, extra?: Extras) {
     if (zone() && mode !== "date")
       footer.before(element("div", "zone", zone()));
     extra?.decorate(panel, options, manual);
-    view.present(panel, options.presentation ?? "inline", l[mode], cancel);
+    view.present(
+      panel,
+      options.presentation ?? "inline",
+      l[mode],
+      cancel,
+      options.presentation &&
+        options.value &&
+        [options.value]
+          .flat()
+          .map((v) => brief(decode(v), words))
+          .join(" – "),
+    );
     const target = focusDay ? "day" + focusDay : active;
     if (target)
       panel

@@ -207,6 +207,7 @@ API reference and downloadable package in site-dist. Open site-dist/index.html.
   Page Up/Down navigate months and arrow keys move the day focus. weekStartsOn accepts 0 (Sunday) to 6 (Saturday).
 - Presentation is inline by default. Choose popover, bottom-sheet, or responsive for a modal trigger.
   Responsive opens a bottom sheet below 640px. Escape and backdrop cancel the draft.
+  The trigger shows the current value, and its label when there is none.
 - Use inputTimeZone, timeZone (display), and outputTimeZone with IANA identifiers for datetime values.
   For example, inputTimeZone="UTC", timeZone="Asia/Tokyo" and outputTimeZone="UTC" display
   2026-01-01T23:15 as 2026-01-02T08:15 and return the original UTC time after confirmation.

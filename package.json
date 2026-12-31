@@ -1,6 +1,6 @@
 {
   "name": "@spirket/datewheel",
-  "version": "0.3.1",
+  "version": "0.4.0",
   "type": "module",
   "license": "MIT",
   "description": "Date and time pickers for React and Vue with calendar grids, scrolling wheels, ranges, time zones, Jalali and Gregorian dates, and RTL support.",
