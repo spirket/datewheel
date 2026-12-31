@@ -1,6 +1,6 @@
 {
   "name": "@spirket/datewheel",
-  "version": "0.5.0",
+  "version": "1.0.0",
   "type": "module",
   "license": "MIT",
   "description": "Datepicker for React and Vue: Jalali (Persian, Shamsi), Gregorian and Hijri date picker, date range picker, time picker and scrolling wheel picker, with time zones and RTL.",
