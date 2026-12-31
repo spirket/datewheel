@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.0.0
+
+- The first stable version. The API is the same as in 0.5.0, and only a new major version can break it.
+
 ## 0.5.0
 
 - `clearable` adds a Clear button. It runs `onClear`, or the `clear` event in Vue. The form helpers empty the field.

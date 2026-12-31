@@ -1,10 +1,9 @@
-import { chromium, expect } from "@playwright/test";
+import { expect } from "@playwright/test";
+import { engine, launch } from "./launch.ts";
 import { test } from "node:test";
 import { pathToFileURL } from "node:url";
 test("site, calendar navigation, range, modal surfaces and touch", async () => {
-  const b = await chromium.launch({
-    executablePath: process.env.CHROMIUM_PATH,
-  });
+  const b = await launch();
   try {
     const page = await b.newPage({
       hasTouch: true,
@@ -152,23 +151,26 @@ test("site, calendar navigation, range, modal surfaces and touch", async () => {
       const day = host.locator("[data-key=day]");
       const before = Number(await day.getAttribute("aria-valuenow"));
       const bounds = (await day.boundingBox())!;
-      const session = await page.context().newCDPSession(page);
       const x = bounds.x + bounds.width / 2,
         y = bounds.y + bounds.height / 2;
-      await session.send("Input.dispatchTouchEvent", {
-        type: "touchStart",
-        touchPoints: [{ x, y }],
-      });
-      for (let i = 1; i <= 5; i++)
+      // Playwright sends a finger that moves only to Chromium. The others get the wheel's key.
+      if (engine === "chromium") {
+        const session = await page.context().newCDPSession(page);
         await session.send("Input.dispatchTouchEvent", {
-          type: "touchMove",
-          touchPoints: [{ x, y: y - i * 10 }],
+          type: "touchStart",
+          touchPoints: [{ x, y }],
         });
-      await page.waitForTimeout(110);
-      await session.send("Input.dispatchTouchEvent", {
-        type: "touchEnd",
-        touchPoints: [],
-      });
+        for (let i = 1; i <= 5; i++)
+          await session.send("Input.dispatchTouchEvent", {
+            type: "touchMove",
+            touchPoints: [{ x, y: y - i * 10 }],
+          });
+        await page.waitForTimeout(110);
+        await session.send("Input.dispatchTouchEvent", {
+          type: "touchEnd",
+          touchPoints: [],
+        });
+      } else await day.press("ArrowUp");
       await expect(day).toHaveAttribute("aria-valuenow", String(before + 1));
       await host.locator(".sdw-confirm").tap();
       await expect(host.locator("dialog")).toBeHidden();
@@ -196,9 +198,7 @@ test("site, calendar navigation, range, modal surfaces and touch", async () => {
   }
 });
 test("wheel bursts retain their target node and snap to the committed row", async () => {
-  const b = await chromium.launch({
-    executablePath: process.env.CHROMIUM_PATH,
-  });
+  const b = await launch();
   try {
     const page = await b.newPage();
     await page.goto(pathToFileURL("preview.html").href);
@@ -219,9 +219,7 @@ test("wheel bursts retain their target node and snap to the committed row", asyn
 });
 
 test("mobile playground keeps date preferences across time-only modes", async () => {
-  const b = await chromium.launch({
-    executablePath: process.env.CHROMIUM_PATH,
-  });
+  const b = await launch();
   try {
     const page = await b.newPage({
       viewport: { width: 360, height: 800 },
@@ -257,9 +255,7 @@ test("mobile playground keeps date preferences across time-only modes", async ()
 });
 
 test("both frameworks apply, serialize and clear all five day and icon options", async () => {
-  const b = await chromium.launch({
-    executablePath: process.env.CHROMIUM_PATH,
-  });
+  const b = await launch();
   try {
     const page = await b.newPage({ viewport: { width: 1360, height: 940 } });
     page.setDefaultTimeout(3500);
@@ -338,9 +334,7 @@ test("the guide has the same pages in both languages, and old links open them", 
   await new Promise<void>((done) => files.listen(0, "127.0.0.1", done));
   const url = (path: string) =>
     `http://127.0.0.1:${(files.address() as { port: number }).port}/${path}`;
-  const b = await chromium.launch({
-    executablePath: process.env.CHROMIUM_PATH,
-  });
+  const b = await launch();
   try {
     const page = await b.newPage({ viewport: { width: 360, height: 800 } });
     page.setDefaultTimeout(3000);
