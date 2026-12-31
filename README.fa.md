@@ -4,7 +4,7 @@
 
 با این پکیج، کاربر تاریخ، ساعت یا بازه را از تقویم یا چرخ‌های اسکرولی انتخاب می‌کند. تاریخ را شمسی نمایش می‌دهید و مقدار میلادی را به API می‌فرستید. منطقه‌ی زمانی نمایش هم می‌تواند با منطقه‌ی زمانی خروجی فرق داشته باشد. Datewheel در React و Vue کار می‌کند. [English](README.md)
 
-[سایت](https://spirket.github.io/datewheel/) · [npm](https://www.npmjs.com/package/@spirket/datewheel) · [آزمایشگاه](https://spirket.github.io/datewheel/#play) · [مستندات](https://spirket.github.io/datewheel/fa/install/) · [تغییرات](https://github.com/spirket/datewheel/blob/main/CHANGELOG.md) · [ثبت issue](https://github.com/spirket/datewheel/issues) · [همه‌ی پکیج‌ها](https://spirket.github.io/fa/packages/)
+[سایت](https://spirket.github.io/datewheel/fa/) · [npm](https://www.npmjs.com/package/@spirket/datewheel) · [آزمایشگاه](https://spirket.github.io/datewheel/fa/#play) · [مستندات](https://spirket.github.io/datewheel/fa/install/) · [تغییرات](https://github.com/spirket/datewheel/blob/main/CHANGELOG.md) · [ثبت issue](https://github.com/spirket/datewheel/issues) · [همه‌ی پکیج‌ها](https://spirket.github.io/fa/packages/)
 
 <a name="install"></a>
 

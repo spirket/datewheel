@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Datewheel — انتخابگر تاریخ شمسی و میلادی برای React و Vue | اسپرکت</title>
+<meta name="description" content="انتخابگر تاریخ، ساعت و بازه برای React و Vue، با تقویم شمسی، میلادی و قمری. همین‌جا امتحانش کنید و کد را بردارید.">
+<link rel="canonical" href="https://spirket.github.io/datewheel/fa/">
+<link rel="alternate" hreflang="en" href="https://spirket.github.io/datewheel/"><link rel="alternate" hreflang="fa" href="https://spirket.github.io/datewheel/fa/"><link rel="alternate" hreflang="x-default" href="https://spirket.github.io/datewheel/">
+<meta property="og:url" content="https://spirket.github.io/datewheel/fa/">
+<meta property="og:type" content="website">
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"SoftwareSourceCode","name":"Datewheel","url":"https://spirket.github.io/datewheel/fa/","inLanguage":"fa","codeRepository":"https://github.com/spirket/datewheel","programmingLanguage":"TypeScript","runtimePlatform":["React","Vue"]}
+</script>
+<meta property="og:title" content="Datewheel از اسپرکت"><meta property="og:description" content="تاریخ را در یک تقویم انتخاب کنید و در تقویم دیگر تحویل بگیرید. با مثال‌های زنده‌ی React و Vue.">
+<meta property="og:image" content="https://spirket.github.io/package-media/datewheel.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#fcfaf1">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%23095634' rx='8'/%3E%3Ccircle cx='16' cy='16' r='8' stroke='white' stroke-width='4' fill='none'/%3E%3C/svg%3E">
+<script src="https://spirket.github.io/assets/packages-menu.js" defer></script>
+<script>
+// The guide was one page at this address. Old links to its sections open their pages.
+const old = location.hash.slice(1)
+if ({{sections}}.includes(old)) location.replace((old === 'quickstart' ? 'install' : old) + '/')
+</script>
+<style>/*CSS*/</style>
+</head>
+<body>
+<a class="skip" href="#play">رفتن به آزمایشگاه</a>
+<header class="wrap"><div class="names"><a class="spirket" href="https://spirket.github.io/fa/">اسپرکت</a><a class="brand" href="#home"><svg width="32" height="32" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="10" fill="#115632"/><path d="M8 11h16M8 16h16M11 21h10" stroke="#fffbea" stroke-width="2.6" stroke-linecap="round"/><circle cx="21" cy="16" r="3" fill="#ffc760"/></svg> Datewheel</a></div>
+<nav><a href="#play">آزمایشگاه</a><a href="install/">مستندات</a><a href="https://www.npmjs.com/package/@spirket/datewheel">npm ↗</a><a href="https://github.com/spirket/datewheel">GitHub ↗</a><spirket-packages lang="fa" current="datewheel"><a href="https://spirket.github.io/fa/packages/">پکیج‌ها</a></spirket-packages><a href="../" lang="en" hreflang="en">English</a></nav></header>
+<main id="home">
+<div class="land">
+<svg class="hills" viewBox="0 0 1500 400" preserveAspectRatio="none" aria-hidden="true">
+<path fill="#e1e9ce" d="M0 370 Q300 286 495 331 T1023 259 Q1350 69 1500 65V400H0Z"/>
+<path fill="#c2d6ae" d="M0 273Q240 325 423 395Q912 325 1190 275T1500 135V400H0Z"/>
+<path fill="#94b898" d="M0 332Q170 311 454 400H0M782 400Q1170 216 1500 312V400"/>
+<path fill="#658f74" d="M0 367Q160 325 305 400H0M1124 400Q1300 359 1500 249V400"/>
+<path fill="#35694e" d="M1280 400Q1402 352 1500 340V400Z"/>
+</svg>
+<div class="wrap hero">
+<div class="intro">
+<h1>Datewheel</h1>
+<p>کاربر تاریخ شمسی را انتخاب می‌کند و API شما همان قالبی را می‌گیرد که انتظار دارد.</p>
+<div class="links"><a class="cta" href="#play">امتحان در آزمایشگاه ↙</a><a href="install/">خواندن مستندات ←</a></div>
+<small>React &nbsp;·&nbsp; Vue &nbsp;·&nbsp; TypeScript</small>
+<div class="package-stats">
+<a href="https://www.npmjs.com/package/@spirket/datewheel">npm v{{version}}</a>
+<a href="https://www.npmjs.com/package/@spirket/datewheel" id="downloads">دانلودهای ماه ↗</a>
+<span title="آداپتور بزرگ‌تر بین React و Vue، فشرده و بدون CSS و خود فریم‌ورک"><bdi>{{gzip}} KiB gzip</bdi></span>
+<a href="https://github.com/spirket/datewheel/blob/main/LICENSE">MIT</a>
+</div>
+</div>
+<div class="example"><div id="hero"></div><output id="example-out" aria-live="polite"></output></div>
+</div></div>
+<section class="wrap" id="play">
+<div class="play-title"><h2>آزمایشگاه</h2><a href="#example-code">دیدن کد ↓</a></div>
+<div class="lab">
+<div id="controls">
+<div class="settings-head"><h3>تنظیمات</h3><button type="button" id="reset">↺ بازنشانی</button></div>
+<div class="settings" id="basic">
+<fieldset><legend>فریم‌ورک</legend><div class="segments">
+<label><input name="Framework" type="radio" value="React" checked><span>React</span></label>
+<label><input name="Framework" type="radio" value="Vue"><span>Vue</span></label>
+</div></fieldset>
+<fieldset id="picker-views"><legend>نما</legend><div class="segments">
+<label><input name="View" type="radio" value="Calendar" checked><span><svg aria-hidden="true" viewBox="0 0 20 20"><rect x="2" y="4" width="16" height="14" rx="3"/><path d="M6 2v4m8-4v4M2 9h16M6 13h2m4 0h2"/></svg>تقویم</span></label>
+<label><input name="View" type="radio" value="Wheel"><span><svg aria-hidden="true" viewBox="0 0 20 20"><rect x="1" y="7" width="18" height="6" rx="2"/><path d="M5 3h10M5 17h10"/></svg>چرخ</span></label>
+</div></fieldset>
+</div>
+<div class="options" id="features">
+<label><input type="checkbox" id="jump">پرش به ماه و سال</label>
+<label><input type="checkbox" id="presets">بازه‌های آماده</label>
+</div>
+<details id="formats"><summary>تقویم و زبان</summary><div class="settings" id="localization"></div></details>
+<details id="timing" hidden><summary>ساعت و منطقه‌ی زمانی</summary><div class="settings" id="zone-fields"></div></details>
+<details id="custom"><summary>آیکون‌ها و قانون روزها</summary>
+<div class="options">
+<label><input type="checkbox" id="icons">آیکون دلخواه</label>
+<label><input type="checkbox" id="blocked">بستن ۲۸ و ۲۹ اردیبهشت</label>
+<label><input type="checkbox" id="holidays">نمایش تعطیلات</label>
+<label><input type="checkbox" id="rates">قیمت هر روز</label>
+<label><input type="checkbox" id="weekend">آخر هفته‌ی پنجشنبه و جمعه</label>
+</div>
+<p id="day-hint">نمونه‌ها در اردیبهشت ۱۴۰۵ هستند. روز تعطیل هم قابل انتخاب است، مگر اینکه آن را ببندید.</p>
+<p id="holiday-key" hidden><span style="color:#b44120">●</span> ۱۱ اردیبهشت · روز کارگر &nbsp; <span style="color:#8052b1">●</span> ۲۲ اردیبهشت · تعطیلی نمونه</p>
+<a href="customization/">تنظیم در کد ←</a></details>
+</div>
+<div class="stage"><div id="mount"></div><div class="result"><output id="result" aria-live="polite">برای دیدن مقدار، انتخاب خود را تأیید کنید.</output></div></div></div>
+<div class="codebox" id="example-code"><div><strong id="language">React</strong><button id="copy">کپی کد</button></div><pre dir="ltr" tabindex="0"><code id="snippet"></code></pre></div>
+</section>
+<div class="wrap"><img src="https://spirket.github.io/package-media/datewheel-variants.png" alt="تقویم روشن برای بازه‌ی تاریخ و چرخ‌های تیره‌ی تاریخ و ساعت" loading="lazy" width="1470" height="1098" style="display:block;width:100%;height:auto;border-radius:24px"></div>
+<section class="wrap" id="install">
+<h2>نصب</h2>
+<p><a href="https://github.com/spirket/datewheel">GitHub ↗</a> · <a href="https://github.com/spirket/datewheel/blob/main/CHANGELOG.md">تغییرات ↗</a></p>
+<p id="source"><a href="https://www.npmjs.com/package/@spirket/datewheel"><bdi>@spirket/datewheel</bdi> در npm ↗</a></p>
+<div class="managers" dir="ltr"><button aria-pressed="true">npm</button><button>pnpm</button><button>Yarn</button><button>Bun</button></div>
+<pre dir="ltr" id="command" tabindex="0">npm install @spirket/datewheel</pre>
+<p>پکیج با React 18 به بعد یا Vue 3.5 به بعد و یک باندلر ESM کار می‌کند. فایل CSS را یک بار وارد کنید. آداپتور React و Vue به هم وابسته نیستند.</p>
+</section>
+<section class="wrap" id="docs"><h2>مستندات</h2>
+<!--DOCS-->
+</section></main>
+<footer class="wrap"><a href="#home">↑ Datewheel</a><a href="https://www.npmjs.com/package/@spirket/datewheel">npm ↗</a><a href="https://spirket.github.io/fa/">اسپرکت ↗</a></footer>
+<script>/*JS*/</script></body></html>

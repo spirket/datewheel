@@ -7,11 +7,14 @@ import { DateWheel as Wheel, type Options } from "../dist/react.js";
 import { DateWheel as VueWheel } from "../dist/vue.js";
 import type { Value, CalendarId, SelectionMode } from "../dist/core.js";
 const el = (id: string) => document.getElementById(id)!;
+// The Persian home page has the same playground, and starts in the Jalali calendar.
+const fa = document.documentElement.lang === "fa";
+const t = (english: string, persian: string) => (fa ? persian : english);
 void fetch("https://api.npmjs.org/downloads/point/last-month/@spirket%2Fdatewheel")
   .then(response => response.ok ? response.json() : null)
   .then(data => {
     if (Number.isSafeInteger(data?.downloads))
-      el("downloads").textContent = data.downloads.toLocaleString("en") + " downloads / month";
+      el("downloads").textContent = data.downloads.toLocaleString(t("en", "fa")) + t(" downloads / month", " دانلود در ماه");
   })
   .catch(() => {}); // The static npm link remains usable offline.
 const result = (v: Value) => JSON.stringify(v);
@@ -21,6 +24,7 @@ createRoot(el("hero")).render(
     value: seed,
     ...calendarAppearance,
     mode: "date-range",
+    ...(fa && { locale: "fa", displayCalendar: "persian" as const }),
     onChange: (v: Value) => (el("example-out").textContent = result(v)),
     onCancel: () => (el("example-out").textContent = ""),
   }),
@@ -28,31 +32,45 @@ createRoot(el("hero")).render(
 const calendars = ["gregory", "persian", "islamic-umalqura", "buddhist"];
 const controls: Record<string, HTMLSelectElement> = {};
 const labels: Record<string, string> = {
-  date: "Date",
-  "date-range": "Date range",
-  time: "Time",
-  "time-range": "Time range",
-  datetime: "Date & time",
-  "datetime-range": "Date & time range",
-  inline: "Inline",
-  popover: "Popover",
-  "bottom-sheet": "Bottom sheet",
-  responsive: "Responsive",
-  gregory: "Gregorian",
-  persian: "Jalali (Persian)",
-  buddhist: "Buddhist",
-  "islamic-umalqura": "Umm al-Qura",
-  auto: "Automatic",
-  rtl: "RTL",
-  ltr: "LTR",
-  "12": "12-hour",
-  "24": "24-hour",
+  date: t("Date", "تاریخ"),
+  "date-range": t("Date range", "بازه‌ی تاریخ"),
+  time: t("Time", "ساعت"),
+  "time-range": t("Time range", "بازه‌ی ساعت"),
+  datetime: t("Date & time", "تاریخ و ساعت"),
+  "datetime-range": t("Date & time range", "بازه‌ی تاریخ و ساعت"),
+  inline: t("Inline", "داخل صفحه"),
+  popover: t("Popover", "پنجره‌ی کنار فیلد"),
+  "bottom-sheet": t("Bottom sheet", "کشوی پایین صفحه"),
+  responsive: t("Responsive", "متناسب با صفحه"),
+  gregory: t("Gregorian", "میلادی"),
+  persian: t("Jalali (Persian)", "شمسی"),
+  buddhist: t("Buddhist", "بودایی"),
+  "islamic-umalqura": t("Umm al-Qura", "قمری (ام‌القری)"),
+  auto: t("Automatic", "خودکار"),
+  rtl: t("RTL", "راست‌به‌چپ"),
+  ltr: t("LTR", "چپ‌به‌راست"),
+  "12": t("12-hour", "۱۲ ساعته"),
+  "24": t("24-hour", "۲۴ ساعته"),
 };
-const languages = new Intl.DisplayNames("en", { type: "language" });
+// The names of the fields on the Persian page.
+const persian: Record<string, string> = {
+  Mode: "نوع انتخاب",
+  Presentation: "نمایش",
+  "Display calendar": "تقویم نمایش",
+  "Output calendar": "تقویم خروجی",
+  Locale: "زبان",
+  Direction: "جهت",
+  "Date format": "قالب تاریخ",
+  Clock: "ساعت",
+  "Display zone": "منطقه‌ی نمایش",
+  "Output zone": "منطقه‌ی خروجی",
+};
+const languages = new Intl.DisplayNames(t("en", "fa"), { type: "language" });
 let group = "basic";
 function add(name: string, choices: string[]) {
   const label = document.createElement("label");
-  label.textContent = name;
+  const caption = t(name, persian[name]!);
+  label.textContent = caption;
   const field = document.createElement("select");
   for (const choice of choices) {
     const title =
@@ -61,7 +79,7 @@ function add(name: string, choices: string[]) {
         : labels[choice];
     field.add(new Option(title ?? choice, choice));
   }
-  field.setAttribute("aria-label", name);
+  field.setAttribute("aria-label", caption);
   controls[name] = field;
   label.append(field);
   el(group).append(label);
@@ -78,7 +96,10 @@ add("Mode", [
 
 add("Presentation", ["inline", "bottom-sheet", "popover", "responsive"]);
 group = "localization";
-add("Display calendar", calendars);
+add(
+  "Display calendar",
+  fa ? ["persian", ...calendars.filter((id) => id !== "persian")] : calendars,
+);
 add("Output calendar", calendars);
 add("Locale", [
   "auto",
@@ -128,14 +149,17 @@ const show = (v: Value) => {
   el("result").textContent = result(v);
 };
 const clear = () => {
-  el("result").textContent = "Confirm a selection to see its value.";
+  el("result").textContent = t(
+    "Confirm a selection to see its value.",
+    "برای دیدن مقدار، انتخاب خود را تأیید کنید.",
+  );
 };
 let adapter = "",
   cleanup = () => {},
   paint: (o: Options, v: Value) => void;
 const checked = (id: string) => (el(id) as HTMLInputElement).checked;
 const rates: Options["renderDay"] = ({ disabled, weekend }) =>
-  disabled ? null : weekend ? "$95" : "$70";
+  disabled ? null : weekend ? t("$95", "۹۵۰") : t("$70", "۷۰۰");
 function render() {
   const react = get("Framework") === "React";
   const mode = get("Mode") as SelectionMode;
@@ -144,11 +168,11 @@ function render() {
   el("picker-views").hidden = time;
   timing.hidden = !time && !dateTime;
   timing.querySelector("summary")!.textContent = time
-    ? "Clock"
-    : "Clock & time zones";
+    ? t("Clock", "ساعت")
+    : t("Clock & time zones", "ساعت و منطقه‌ی زمانی");
   formats.querySelector("summary")!.textContent = time
-    ? "Language & direction"
-    : "Calendar & language";
+    ? t("Language & direction", "زبان و جهت")
+    : t("Calendar & language", "تقویم و زبان");
   for (const key of ["Display zone", "Output zone"])
     controls[key].parentElement!.hidden = !dateTime;
   for (const key of ["Date format", "Display calendar", "Output calendar"])
@@ -166,14 +190,14 @@ function render() {
   el("day-hint").hidden = !grid;
   el("holiday-key").hidden = !grid || !checked("holidays");
   el("custom").querySelector("summary")!.textContent = time
-    ? "Icons"
-    : "Icons & day rules";
+    ? t("Icons", "آیکون‌ها")
+    : t("Icons & day rules", "آیکون‌ها و قانون روزها");
   const display = get("Display calendar") as CalendarId;
-  const automatic = !time && display === "persian" ? "fa" : "en";
+  const automatic = fa || (!time && display === "persian") ? "fa" : "en";
   const locale = get("Locale") === "auto" ? automatic : get("Locale");
-  controls.Locale.options[0].text = "Auto · " + languages.of(automatic);
+  controls.Locale.options[0].text = t("Auto · ", "خودکار · ") + languages.of(automatic);
   controls.Direction.options[0].text =
-    "Auto · " + (["fa", "ar"].includes(locale) ? "RTL" : "LTR");
+    t("Auto · ", "خودکار · ") + labels[["fa", "ar"].includes(locale) ? "rtl" : "ltr"];
   const period = !time && mode.endsWith("range");
   el("features").hidden = !grid && !period;
   el("jump").parentElement!.hidden = !grid;
@@ -206,13 +230,13 @@ function render() {
     }),
     ...(!time &&
       checked("blocked") && { disabledDates: ["2026-05-18", "2026-05-19"] }),
-    ...(grid && checked("weekend") && { weekendDays: [5, 6] as const }),
+    ...(grid && checked("weekend") && { weekendDays: fa ? ([4, 5] as const) : ([5, 6] as const) }),
     ...(grid && checked("rates") && { renderDay: rates }),
     ...(grid &&
       checked("holidays") && {
         holidays: [
-          { date: "2026-05-01", title: "Labour Day", color: "#b44120" },
-          { date: "2026-05-12", title: "Sample holiday", color: "#8052b1" },
+          { date: "2026-05-01", title: t("Labour Day", "روز کارگر"), color: "#b44120" },
+          { date: "2026-05-12", title: t("Sample holiday", "تعطیلی نمونه"), color: "#8052b1" },
         ],
       }),
     mode,
@@ -281,7 +305,11 @@ function render() {
     2,
   ).replace(
     '"__dailyRate__"',
-    '({ disabled, weekend }: { disabled: boolean; weekend: boolean }) => disabled ? null : weekend ? "$95" : "$70"',
+    '({ disabled, weekend }: { disabled: boolean; weekend: boolean }) => disabled ? null : weekend ? "' +
+      t("$95", "۹۵۰") +
+      '" : "' +
+      t("$70", "۷۰۰") +
+      '"',
   );
   if (opts.controls)
     json = json.replace(
@@ -332,11 +360,11 @@ function copy(btn: HTMLElement, target: HTMLElement) {
     const original = btn.textContent;
     try {
       await navigator.clipboard.writeText(target.innerText);
-      btn.textContent = "Copied";
+      btn.textContent = t("Copied", "کپی شد");
     } catch {
       const selection = window.getSelection();
       selection?.selectAllChildren(target);
-      btn.textContent = "Text selected";
+      btn.textContent = t("Text selected", "متن انتخاب شد");
     }
     setTimeout(() => (btn.textContent = original), 1500);
   };
@@ -346,7 +374,7 @@ document
   .querySelectorAll<HTMLElement>("article pre,#command")
   .forEach((pre) => {
     const button = document.createElement("button");
-    button.textContent = "Copy";
+    button.textContent = t("Copy", "کپی");
     pre.after(button);
     copy(button, pre);
   });

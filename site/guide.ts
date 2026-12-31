@@ -137,12 +137,12 @@ export function guide(lang: "en" | "fa", pages: Pages): Map<string, string> {
 <link rel="icon" href="${up}mark.svg">
 <script src="https://spirket.github.io/assets/packages-menu.js" defer></script>
 <link rel="stylesheet" href="${up}page.css"></head>
-<body><header class="wrap"><div class="names"><a class="spirket" href="https://spirket.github.io/${t.home}">${t.spirket}</a><a class="brand" href="${up}"><img src="${up}mark.svg" width="32" height="32" alt="">Datewheel</a></div>
-<nav><a href="${up}#play">${t.play}</a><a href="../install/">${t.docs}</a><a href="https://www.npmjs.com/package/@spirket/datewheel">npm</a><a href="https://github.com/spirket/datewheel">GitHub</a><spirket-packages lang="${lang}" current="datewheel"><a href="https://spirket.github.io/${t.home}packages/">${t.packages}</a></spirket-packages><a href="${up}${text[other].home}${name}/" lang="${other}" hreflang="${other}">${t.other}</a></nav></header>
+<body><header class="wrap"><div class="names"><a class="spirket" href="https://spirket.github.io/${t.home}">${t.spirket}</a><a class="brand" href="../"><img src="${up}mark.svg" width="32" height="32" alt="">Datewheel</a></div>
+<nav><a href="../#play">${t.play}</a><a href="../install/">${t.docs}</a><a href="https://www.npmjs.com/package/@spirket/datewheel">npm</a><a href="https://github.com/spirket/datewheel">GitHub</a><spirket-packages lang="${lang}" current="datewheel"><a href="https://spirket.github.io/${t.home}packages/">${t.packages}</a></spirket-packages><a href="${up}${text[other].home}${name}/" lang="${other}" hreflang="${other}">${t.other}</a></nav></header>
 <main class="wrap manual"><div class="docs"><aside><nav aria-label="${t.docs}">${nav}</nav></aside><div class="guide">
 <h1>${heading}</h1>
 ${body}
-<a class="next" href="${next ? `../${next}/` : up + "#play"}">${next ? (lang === "fa" ? inline(pages.get(next)!.title) : pages.get(next)!.title) : t.play} ${t.next}</a>
+<a class="next" href="${next ? `../${next}/` : "../#play"}">${next ? (lang === "fa" ? inline(pages.get(next)!.title) : pages.get(next)!.title) : t.play} ${t.next}</a>
 </div></div></main></body></html>
 `,
       ];
@@ -151,25 +151,15 @@ ${body}
 }
 
 // The list of the pages on the home page.
-export const directory = (pages: Pages) =>
+export const directory = (lang: "en" | "fa", pages: Pages) =>
   '<div class="directory">' +
   groups
     .map(
       (group) =>
-        `<div><h3>${group.en}</h3>` + group.names.map((name) => `<a href="${name}/">${pages.get(name)!.title}</a>`).join("") + "</div>",
+        `<div><h3>${group[lang]}</h3>` + group.names.map((name) => `<a href="${name}/">${lang === "fa" ? inline(pages.get(name)!.title) : pages.get(name)!.title}</a>`).join("") + "</div>",
     )
     .join("") +
   "</div>";
 
-// The Persian guide was one page. Its address, and the links to its sections, open the new pages.
-export const moved = `<!doctype html>
-<html lang="fa" dir="rtl"><head><meta charset="utf-8"><title>${text.fa.site}</title>
-<link rel="canonical" href="${url}fa/install/">
-<script>
-const old = location.hash.slice(1)
-location.replace((${JSON.stringify(names)}.includes(old) ? old : 'install') + '/')
-</script>
-<noscript><meta http-equiv="refresh" content="0; url=install/"></noscript></head>
-<body><a href="install/">مستندات فارسی Datewheel</a></body></html>
-`;
+// Sections of the old guides, which were one page each.
 export const sections = ["quickstart", ...names.filter((name) => name !== "install")];

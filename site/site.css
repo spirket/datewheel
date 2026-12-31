@@ -189,7 +189,8 @@ dd {
 .settings select,
 .managers button,
 .codebox button,
-article button {
+article button,
+#command + button {
   border: 1px solid #c0cbb6;
   padding: 10px 12px;
   border-radius: 12px;
@@ -256,7 +257,8 @@ pre {
   margin: 0;
 }
 .codebox button,
-article button {
+article button,
+#command + button {
   font-size: 14px;
   padding: 8px 14px;
 }
@@ -664,3 +666,8 @@ spirket-packages::part(button) { min-height: 0; }
   .manual aside nav { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .manual aside b { grid-column: 1 / -1; }
 }
+[dir="rtl"] .settings select { background-position-x: left 14px; }
+[dir="rtl"] :is(.intro p, main > section > p, #custom p) { line-height: 1.9; letter-spacing: normal; }
+[dir="rtl"] .settings-head h3 { letter-spacing: normal; }
+[dir="rtl"] :is(.package-stats > *, .play-title a, #reset, .result output) { font-family: Vazirmatn, system-ui, sans-serif; }
+@media (max-width: 500px) { [dir="rtl"] .settings select { background-position-x: left 9px; } }
