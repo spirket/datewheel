@@ -630,7 +630,7 @@ header nav { flex-wrap: wrap; }
 }
 :lang(fa) { font-family: Vazirmatn, system-ui, sans-serif; }
 :lang(fa) :is(pre, code) { font-family: ui-monospace, monospace, Vazirmatn; }
-:lang(fa) :is(h1, h2, h3, h4) { letter-spacing: normal; line-height: 1.5; }
+:is(h1, h2, h3, h4):lang(fa) { letter-spacing: normal; line-height: 1.5; }
 .names { display: flex; align-items: center; gap: 10px; }
 .spirket::after { content: "/"; margin-inline-start: 10px; color: #6f806b; }
 spirket-packages {
