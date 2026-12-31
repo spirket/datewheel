@@ -1,4 +1,10 @@
-import { dateOf, serialize, type Fields, type CalendarId } from "./core.js";
+import {
+  dateOf,
+  serialize,
+  withDate,
+  type Fields,
+  type CalendarId,
+} from "./core.js";
 import type { Customization, Weekday } from "./custom.js";
 export interface MonthOptions {
   host: HTMLElement;
@@ -43,12 +49,7 @@ export function calendarGrid(o: MonthOptions) {
   const caption = document.createElement("strong");
   caption.setAttribute("aria-live", "polite");
   caption.textContent = title;
-  const fields = (d: typeof first) => ({
-    ...o.value,
-    year: d.year,
-    month: d.month,
-    day: d.day,
-  });
+  const fields = (d: typeof first) => withDate(o.value, d);
   function arrow(delta: number) {
     const next = first.add({ months: delta });
     const b = document.createElement("button");
@@ -83,6 +84,12 @@ export function calendarGrid(o: MonthOptions) {
   } = o.custom;
   const events = new Map(holidays?.map((h) => [h.date, h]));
   const closed = new Set(disabledDates);
+  const min = o.min?.slice(0, 10) ?? "",
+    max = o.max?.slice(0, 10) ?? "~";
+  const blocked = (d: typeof first) => {
+    const key = serialize(fields(d), "date");
+    return key < min || key > max || closed.has(d.toString());
+  };
   for (let day = 1; day <= count; day++) {
     const d = first.set({ day });
     const key = serialize(fields(d), "date");
@@ -108,12 +115,7 @@ export function calendarGrid(o: MonthOptions) {
     if (weekend) cell.dataset.rest = "";
     const date = d.toString();
     const holiday = events.get(date);
-    cell.disabled =
-      closed.has(date) ||
-      !!(
-        (o.min && key < o.min.slice(0, 10)) ||
-        (o.max && key > o.max.slice(0, 10))
-      );
+    cell.disabled = blocked(d);
     const face = document.createElement("span");
     face.textContent = number.format(day);
     cell.append(face);
@@ -156,8 +158,11 @@ export function calendarGrid(o: MonthOptions) {
       if (!month && !(e.key in delta)) return;
       e.preventDefault();
       let next = d.add(month ? { months: month } : { days: delta[e.key] });
+      const days = Math.sign(month || delta[e.key]);
       for (let i = 0; i < closed.size && closed.has(next.toString()); i++)
-        next = next.add({ days: Math.sign(month || delta[e.key]) });
+        next = next.add({ days });
+      // Past a limit, stop at the last day that can take the focus.
+      while (blocked(next) && next.compare(d)) next = next.subtract({ days });
       o.navigate(fields(next), next.day);
     };
     grid.append(cell);

@@ -58,7 +58,6 @@
   background: var(--accent);
 }
 .sdw-summary {
-  font-size: clamp(12px, 4cqi, 15px);
   font-weight: 600;
 }
 .sdw-nav {
@@ -163,6 +162,8 @@
   border: 0;
   background: none;
   position: fixed;
+  /* A right-to-left page would otherwise ignore the left that the popover sets. */
+  inset: auto;
   margin: 0;
   width: min(410px, 100% - 16px);
   max-width: 100%;
@@ -298,8 +299,11 @@
 }
 .sdw-cell > span:has(small) {
   line-height: 1;
-  padding-block: 3px;
+  align-content: center;
 }
+/* A range that ends in the first column or starts in the last one has nothing to join there. */
+.sdw-last.sdw-left:before,
+.sdw-first.sdw-right:before,
 .sdw-panel .sdw-title:has(.sdw-icon)::before {
   display: none;
 }

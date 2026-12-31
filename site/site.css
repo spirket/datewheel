@@ -644,6 +644,7 @@ spirket-packages::part(button) { min-height: 0; }
 .manual table { width: 100%; border-collapse: collapse; }
 .manual :is(td, th) { text-align: start; padding: 8px 10px; border-bottom: 1px solid #cad4c0; overflow-wrap: anywhere; }
 .manual li { margin-block: 10px; }
+.manual td:first-child { overflow-wrap: break-word; }
 .manual :is(code) { overflow-wrap: anywhere; }
 .manual pre code { overflow-wrap: normal; }
 .manual aside { max-height: calc(100vh - 48px); overflow: auto; }

@@ -1,19 +1,6 @@
-import {
-  CalendarDateTime,
-  fromDate,
-  toZoned,
-  toTimeZone,
-} from "@internationalized/date";
+import { CalendarDateTime, toZoned, toTimeZone } from "@internationalized/date";
 import { convert, type CalendarId, type Fields } from "./core.js";
 export type Disambiguation = "reject" | "earlier" | "later" | "compatible";
-export function localNow(zone?: string): Fields {
-  const now = fromDate(
-    new Date(),
-    zone ?? Intl.DateTimeFormat().resolvedOptions().timeZone,
-  );
-  const { year, month, day, hour, minute } = now;
-  return { year, month, day, hour, minute };
-}
 export function zoned(
   value: Fields,
   calendar: CalendarId,

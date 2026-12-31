@@ -16,11 +16,8 @@ export function surface(host: HTMLElement) {
     chosen?: string,
   ) {
     if (kind === "inline") {
-      if (dialog) {
-        close();
-        dialog = undefined;
-        trigger = undefined;
-      }
+      close();
+      dialog = trigger = undefined;
       host.replaceChildren(panel);
       return;
     }
@@ -45,8 +42,7 @@ export function surface(host: HTMLElement) {
         kind === "bottom-sheet" || (kind === "responsive" && innerWidth < 640);
       box.dataset.sheet = String(sheet);
       if (sheet) {
-        box.style.left = "";
-        box.style.top = "";
+        box.style.left = box.style.top = "";
         return;
       }
       const a = opener.getBoundingClientRect();
@@ -55,8 +51,9 @@ export function surface(host: HTMLElement) {
         a.bottom + height + 14 > innerHeight
           ? a.top - height - 8
           : a.bottom + 8;
+      const left = panel.dir === "rtl" ? a.right - width : a.left;
       box.style.left =
-        Math.max(8, Math.min(a.left, innerWidth - width - 8)) + "px";
+        Math.max(8, Math.min(left, innerWidth - width - 8)) + "px";
       box.style.top =
         Math.max(8, Math.min(top, innerHeight - height - 8)) + "px";
     }
@@ -65,7 +62,7 @@ export function surface(host: HTMLElement) {
       place();
       box.showModal();
       opener.setAttribute("aria-expanded", "true");
-      place();
+      // The observer also places it for the first time, before the first frame.
       const observer = new ResizeObserver(place);
       observer.observe(box);
       window.addEventListener("resize", place);
@@ -76,15 +73,15 @@ export function surface(host: HTMLElement) {
         window.removeEventListener("scroll", place, true);
       };
     };
-    if (box.open) {
-      place();
-    }
-    box.oncancel = (e) => {
-      e.preventDefault();
-      cancel();
+    if (box.open) place();
+    box.oncancel = cancel;
+    // A drag that ends on the backdrop, such as selecting text, isn't a click on it.
+    let outside: boolean;
+    box.onpointerdown = (e) => {
+      outside = e.target === box;
     };
     box.onclick = (e) => {
-      if (e.target === box) cancel();
+      if (outside && e.target === box) cancel();
     };
   }
   return { present, close };

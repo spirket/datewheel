@@ -1,13 +1,16 @@
 import type { Value } from "./core.js";
 
-/** Connect a Controller field without forwarding its ref or DOM event handlers. */
+/**
+ * Connect a Controller field without forwarding its ref or DOM event handlers.
+ * An empty string is a field without a value.
+ */
 export function hookFormField<T extends Value>(field: {
   value: T | null | undefined;
   onChange: (value: T) => void;
   onBlur: () => void;
 }) {
   return {
-    value: field.value ?? undefined,
+    value: field.value || undefined,
     onChange(value: Value) {
       field.onChange(value as T);
       field.onBlur();
@@ -23,7 +26,7 @@ export function veeField<T extends Value>(field: {
   setTouched: (touched: boolean) => void;
 }) {
   return {
-    modelValue: field.value.value ?? undefined,
+    modelValue: field.value.value || undefined,
     "onUpdate:modelValue"(value: Value) {
       field.handleChange(value as T);
       field.setTouched(true);
