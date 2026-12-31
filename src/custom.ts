@@ -1,5 +1,6 @@
 import type { CalendarId, Fields } from "./core.js";
 import { dateOf } from "./core.js";
+type CalendarDate = ReturnType<typeof dateOf>;
 
 export type Weekday = 0 | 1 | 2 | 3 | 4 | 5 | 6;
 export interface Holiday {
@@ -32,7 +33,10 @@ export interface Customization {
   icons?: Partial<Record<Icon, string | (() => Node)>>;
   holidays?: readonly Holiday[];
   weekendDays?: readonly Weekday[];
-  disabledDates?: readonly string[];
+  /** Gregorian dates, or a function that says whether a day is closed. */
+  disabledDates?:
+    | readonly string[]
+    | ((day: { date: string; weekday: Weekday }) => boolean);
   /** A short, non-interactive annotation below the localized day. */
   renderDay?: (day: DayInfo) => Node | string | null | undefined;
 }
@@ -42,9 +46,27 @@ export function blocked(
   draft: Fields[],
   calendar: CalendarId,
 ) {
-  if (!dates?.length) return false;
-  const [from, to = from] = draft.map((d) => dateOf(d, calendar).toString());
-  return dates.some((d) => d >= from && d <= to);
+  const [from, to = from] = draft.map((d) => dateOf(d, calendar));
+  if (typeof dates !== "function")
+    return !!dates?.some((d) => d >= from.toString() && d <= to.toString());
+  const closed = closedDays(dates);
+  for (let d = from; d.compare(to) <= 0; d = d.add({ days: 1 })) {
+    if (closed(d)) return true;
+    // The last day of the calendar has no next day.
+    if (!d.add({ days: 1 }).compare(d)) break;
+  }
+  return false;
+}
+
+export function closedDays(dates: Customization["disabledDates"]) {
+  if (typeof dates === "function")
+    return (d: CalendarDate) =>
+      !!dates({
+        date: d.toString(),
+        weekday: d.toDate("UTC").getUTCDay() as Weekday,
+      });
+  const closed = new Set(dates);
+  return (d: CalendarDate) => closed.has(d.toString());
 }
 
 export function decorate(

@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.5.0
+
+- `clearable` adds a Clear button. It runs `onClear`, or the `clear` event in Vue. The form helpers empty the field.
+- `disabled` blocks the picker or its trigger.
+- `name` submits the value with an HTML form.
+- `disabledDates` also takes a function, such as `({ weekday }) => weekday === 5` for every Friday.
+- The full adapters grow by about 0.4 KiB and stay under 16 KiB.
+
 ## 0.4.1
 
 - `min` and `max` can be between two minute steps, such as 23:59 with `minuteStep={15}`. They no longer throw.

@@ -60,12 +60,18 @@ export interface Options extends Customization {
   minuteStep?: number;
   min?: string;
   max?: string;
+  /** Show a button that clears the value. It needs onClear, or the clear event in Vue. */
+  clearable?: boolean;
+  disabled?: boolean;
+  /** Submit the value with a form. A range is two entries of the same name. */
+  name?: string;
   messages?: Partial<ReturnType<typeof labels>>;
 }
 export interface Props extends Options {
   value?: Value;
   onChange?: (value: Value) => void;
   onCancel?: () => void;
+  onClear?: () => void;
 }
 
 function element<K extends keyof HTMLElementTagNameMap>(
@@ -230,6 +236,7 @@ export function mount(host: HTMLElement, props: Props, extra?: Extras) {
     panel.dir =
       options.direction ?? (["fa", "ar"].includes(lang) ? "rtl" : "ltr");
     panel.setAttribute("aria-label", l[mode]);
+    panel.inert = !!options.disabled;
     const theme = options.theme;
     panel.dataset.theme = theme?.mode ?? "light";
     for (const [key, value] of Object.entries(theme?.colors ?? {}))
@@ -578,6 +585,13 @@ export function mount(host: HTMLElement, props: Props, extra?: Extras) {
         );
     }
     const footer = element("div", "footer");
+    if (options.clearable && options.value)
+      footer.append(
+        action("clear", l.clear, () => {
+          view.close();
+          options.onClear?.();
+        }),
+      );
     footer.append(
       action("today", mode === "date" ? l.today : l.now, () => {
         page = undefined;
@@ -603,6 +617,16 @@ export function mount(host: HTMLElement, props: Props, extra?: Extras) {
           .map((v) => brief(decode(v), words))
           .join(" – "),
     );
+    host.querySelectorAll(":scope > input").forEach((el) => el.remove());
+    if (options.name)
+      for (const v of [options.value ?? (range ? ["", ""] : "")].flat()) {
+        const field = document.createElement("input");
+        field.type = "hidden";
+        field.name = options.name;
+        field.value = v;
+        field.disabled = !!options.disabled;
+        host.append(field);
+      }
     const target = focusDay ? "day" + focusDay : active;
     if (target)
       panel
@@ -635,7 +659,9 @@ export function mount(host: HTMLElement, props: Props, extra?: Extras) {
     const repaint =
       snapshot !== nextSnapshot ||
       options.renderDay !== next.renderDay ||
-      options.icons !== next.icons;
+      options.icons !== next.icons ||
+      (typeof next.disabledDates === "function" &&
+        options.disabledDates !== next.disabledDates);
 
     state = nextState;
     snapshot = nextSnapshot;
@@ -644,7 +670,8 @@ export function mount(host: HTMLElement, props: Props, extra?: Extras) {
       options.displayCalendar !== next.displayCalendar
     )
       page = undefined;
-    if (options.presentation !== next.presentation) view.close();
+    if (options.presentation !== next.presentation || next.disabled)
+      view.close();
     options = next;
     if (changed) reset();
     else {

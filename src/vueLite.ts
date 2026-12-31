@@ -15,5 +15,6 @@ export const DateWheel = vueAdapter() as import("vue").DefineComponent<
   WheelProps & {
     "onUpdate:modelValue"?: (v: import("./core.js").Value) => void;
     onCancel?: () => void;
+    onClear?: () => void;
   }
 >;

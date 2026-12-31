@@ -452,6 +452,7 @@ test("React Hook Form and vee-validate receive confirmed values and touched stat
     return createElement(ReactWheel, {
       variant: "calendar",
       controls,
+      clearable: true,
       ...hookFormField(field),
     });
   }
@@ -469,6 +470,7 @@ test("React Hook Form and vee-validate receive confirmed values and touched stat
               h(VueWheel, {
                 variant: "calendar",
                 controls,
+                clearable: true,
                 ...veeField(field),
               });
           },
@@ -482,6 +484,11 @@ test("React Hook Form and vee-validate receive confirmed values and touched stat
     click(host, "confirm");
     await nextTick();
     assert.deepEqual(state!(), ["2027-01-03", true]);
+    click(host, "clear");
+    await nextTick();
+    assert.deepEqual(state!(), ["", true]);
+    await new Promise((done) => setTimeout(done, 20));
+    assert.equal(!!host.querySelector(".sdw-clear"), false);
     react?.unmount();
     vue?.unmount();
   }
@@ -575,4 +582,103 @@ test("a limit between two minute steps and an empty form field are valid", async
   const { hookFormField } = await import("../dist/forms.js");
   const field = { value: "", onChange() {}, onBlur() {} };
   assert.equal(hookFormField(field).value, undefined);
+});
+
+test("both adapters clear, disable and submit a value", async () => {
+  const { createElement } = await import("react");
+  const { createRoot } = await import("react-dom/client");
+  const { flushSync } = await import("react-dom");
+  const { createApp, h, reactive, nextTick } = await import("vue");
+  const { DateWheel: ReactWheel } = await import("../dist/react.js");
+  const { DateWheel: VueWheel } = await import("../dist/vue.js");
+  for (const framework of ["react", "vue"]) {
+    const host = create();
+    let cleared = 0;
+    const onClear = () => cleared++;
+    const state = reactive<Record<string, unknown>>({
+      mode: "date-range",
+      name: "stay",
+      value: ["2026-05-08", "2026-05-10"],
+      presentation: "popover",
+    });
+    const root = framework === "react" ? createRoot(host) : undefined;
+    const set = async (next: Record<string, unknown>) => {
+      Object.assign(state, next);
+      if (root)
+        flushSync(() =>
+          root.render(createElement(ReactWheel, { ...state, onClear })),
+        );
+      await nextTick();
+    };
+    if (!root)
+      createApp({
+        render: () => {
+          const { value, ...rest } = state;
+          return h(VueWheel, { ...rest, modelValue: value as Value, onClear });
+        },
+      }).mount(host);
+    await set({});
+    const fields = () =>
+      [...host.querySelectorAll<HTMLInputElement>("[type=hidden]")].map(
+        (el) => el.name + "=" + el.value + (el.disabled ? " off" : ""),
+      );
+    const trigger = () => host.querySelector<HTMLButtonElement>(".sdw-trigger")!;
+    assert.deepEqual(fields(), ["stay=2026-05-08", "stay=2026-05-10"]);
+    assert.equal(!!host.querySelector(".sdw-clear"), false);
+    // Vue passes an attribute without a value as an empty string.
+    await set({ clearable: root ? true : "" });
+    click(host, "clear");
+    assert.equal(cleared, 1);
+    await set({ value: undefined });
+    assert.equal(!!host.querySelector(".sdw-clear"), false);
+    assert.deepEqual(fields(), ["stay=", "stay="]);
+    await set({ disabled: root ? true : "", value: ["2026-05-08", "2026-05-08"] });
+    assert.equal(trigger().disabled, true);
+    assert.deepEqual(fields(), ["stay=2026-05-08 off", "stay=2026-05-08 off"]);
+    await set({ presentation: "inline" });
+    assert.equal(host.querySelector<HTMLElement>(".sdw-panel")!.inert, true);
+    await set({ disabled: false, name: undefined });
+    assert.equal(host.querySelector<HTMLElement>(".sdw-panel")!.inert, false);
+    assert.deepEqual(fields(), []);
+  }
+});
+test("a function closes days in the grid, the arrows, typing and a range", async () => {
+  const extras = await import("../dist/extras.js");
+  const host = create();
+  const seen = new Set<string>();
+  const options = {
+    mode: "date-range",
+    variant: "calendar",
+    displayCalendar: "persian",
+    // 4 June 2026 is a Thursday.
+    value: ["2026-06-04", "2026-06-04"],
+    disabledDates: (day: { date: string; weekday: number }) => {
+      seen.add(day.date);
+      return day.weekday === 5;
+    },
+  } as const;
+  const update = mount(host, options, extras);
+  const cells = () => [...host.querySelectorAll<HTMLButtonElement>(".sdw-cell")];
+  assert.ok(seen.has("2026-06-05"));
+  const closed = cells().filter((cell) => cell.disabled);
+  assert.ok(closed.length >= 4 && closed.length <= 5);
+  assert.ok(closed.every((cell) => cell.getAttribute("aria-label")!.includes("Friday")));
+  const confirm = () => host.querySelector<HTMLButtonElement>(".sdw-confirm")!;
+  assert.equal(confirm().disabled, false);
+  // The arrow passes over Friday to Saturday.
+  const thursday = cells().find((cell) => cell.getAttribute("aria-pressed") === "true")!;
+  const day = Number(thursday.dataset.key!.slice(3));
+  thursday.dispatchEvent(new window.KeyboardEvent("keydown", { key: "ArrowRight" }) as unknown as Event);
+  assert.equal((document.activeElement as HTMLElement).dataset.key, "day" + (day + 2));
+  // A range over a Friday can't be confirmed.
+  update({ ...options, value: ["2026-06-04", "2026-06-06"] });
+  assert.equal(confirm().disabled, true);
+  // Another function closes other days.
+  update({ ...options, value: ["2026-06-04", "2026-06-06"], disabledDates: () => false });
+  assert.equal(confirm().disabled, false);
+  assert.equal(cells().filter((cell) => cell.disabled).length, 0);
+  // A month with no open day keeps the focus where it is.
+  update({ ...options, disabledDates: (d) => d.date !== "2026-06-04" });
+  cells()[day - 1]!.dispatchEvent(new window.KeyboardEvent("keydown", { key: "ArrowDown" }) as unknown as Event);
+  assert.equal((document.activeElement as HTMLElement).dataset.key, "day" + day);
 });

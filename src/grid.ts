@@ -5,7 +5,7 @@ import {
   type Fields,
   type CalendarId,
 } from "./core.js";
-import type { Customization, Weekday } from "./custom.js";
+import { closedDays, type Customization, type Weekday } from "./custom.js";
 export interface MonthOptions {
   host: HTMLElement;
   custom: Customization;
@@ -83,12 +83,12 @@ export function calendarGrid(o: MonthOptions) {
     renderDay,
   } = o.custom;
   const events = new Map(holidays?.map((h) => [h.date, h]));
-  const closed = new Set(disabledDates);
+  const closed = closedDays(disabledDates);
   const min = o.min?.slice(0, 10) ?? "",
     max = o.max?.slice(0, 10) ?? "~";
   const blocked = (d: typeof first) => {
     const key = serialize(fields(d), "date");
-    return key < min || key > max || closed.has(d.toString());
+    return key < min || key > max || closed(d);
   };
   for (let day = 1; day <= count; day++) {
     const d = first.set({ day });
@@ -159,7 +159,7 @@ export function calendarGrid(o: MonthOptions) {
       e.preventDefault();
       let next = d.add(month ? { months: month } : { days: delta[e.key] });
       const days = Math.sign(month || delta[e.key]);
-      for (let i = 0; i < closed.size && closed.has(next.toString()); i++)
+      for (let i = 0; i < 999 && closed(next); i++)
         next = next.add({ days });
       // Past a limit, stop at the last day that can take the focus.
       while (blocked(next) && next.compare(d)) next = next.subtract({ days });

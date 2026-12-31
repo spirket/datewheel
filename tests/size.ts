@@ -4,12 +4,12 @@ const budgets = {
   core: 6200,
   forms: 400,
   "controls.css": 600,
-  reactLite: 12288,
-  vueLite: 12288,
-  react: 15360,
-  vue: 15360,
+  reactLite: 12800,
+  vueLite: 12800,
+  react: 16384,
+  vue: 16384,
   "lite.css": 1600,
-  "style.css": 3200,
+  "style.css": 3300,
 };
 for (const [name, budget] of Object.entries(budgets)) {
   const { outputFiles } = await build({
