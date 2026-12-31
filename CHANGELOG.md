@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.0.1
+
+- The guide has a page for Next.js and one for Nuxt. The code is the same as in 1.0.0.
+
 ## 1.0.0
 
 - The first stable version. The API is the same as in 0.5.0, and only a new major version can break it.

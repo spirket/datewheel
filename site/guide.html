@@ -31,6 +31,68 @@ const day = ref&lt;Value&gt;('2025-03-21')
     locale="fa-IR" variant="calendar" presentation="responsive" /&gt;
 &lt;/template&gt;</pre>
 <p>Use matching input and output settings when feeding the result back to the component. For different formats, calendars or zones, pass a one-way value and store the emitted result separately.</p></article>
+<article id="nextjs" title="Next.js">
+<p>Keep the date in a client component. With <code>name</code>, the form sends it to a Server Action.</p>
+<pre tabindex="0">// app/booking/form.tsx
+'use client'
+
+import { useState } from 'react'
+import { DateWheel } from '@spirket/datewheel/react'
+import type { Value } from '@spirket/datewheel'
+import '@spirket/datewheel/style.css'
+import { book } from './actions'
+
+export function BookingForm() {
+  const [day, setDay] = useState&lt;Value&gt;('2027-03-21')
+  return (
+    &lt;form action={book}&gt;
+      &lt;DateWheel name="day" value={day} onChange={setDay} variant="calendar" /&gt;
+      &lt;button&gt;Book&lt;/button&gt;
+    &lt;/form&gt;
+  )
+}</pre>
+<p><code>convertDate</code> and the rest of <code>@spirket/datewheel/core</code> also run on the server.</p>
+<pre tabindex="0">// app/booking/actions.ts
+'use server'
+
+import { convertDate } from '@spirket/datewheel/core'
+
+export async function book(form: FormData) {
+  const day = String(form.get('day')) // 2027-03-21
+  const jalali = convertDate(day, { from: 'gregory', to: 'persian' }) // 1406-01-01
+  // Save the booking here.
+}</pre>
+<p>The server sends an empty element, and the picker appears in it when the page has loaded its JavaScript. For an inline picker, give the element around it a <code>min-height</code>, so that the page doesn't move at that moment. Options that are functions, such as <code>disabledDates</code> and <code>onChange</code>, need a client component.</p></article>
+<article id="nuxt" title="Nuxt">
+<p>Add the stylesheet to the Nuxt config, and use the picker in any page. It needs no <code>&lt;ClientOnly&gt;</code> and no plugin.</p>
+<pre tabindex="0">// nuxt.config.ts
+export default defineNuxtConfig({
+  css: ['@spirket/datewheel/style.css'],
+})</pre>
+<pre tabindex="0">&lt;!-- app/pages/booking.vue --&gt;
+&lt;script setup lang="ts"&gt;
+import { DateWheel } from '@spirket/datewheel/vue'
+import type { Value } from '@spirket/datewheel'
+
+const day = ref&lt;Value&gt;('2027-03-21')
+const book = () =&gt; $fetch('/api/bookings', { method: 'POST', body: { day: day.value } })
+&lt;/script&gt;
+
+&lt;template&gt;
+  &lt;form @submit.prevent="book"&gt;
+    &lt;DateWheel v-model="day" variant="calendar" /&gt;
+    &lt;button&gt;Book&lt;/button&gt;
+  &lt;/form&gt;
+&lt;/template&gt;</pre>
+<p><code>convertDate</code> and the rest of <code>@spirket/datewheel/core</code> also run in the server routes.</p>
+<pre tabindex="0">// server/api/bookings.post.ts
+import { convertDate } from '@spirket/datewheel/core'
+
+export default defineEventHandler(async (event) =&gt; {
+  const { day } = await readBody&lt;{ day: string }&gt;(event)
+  return { day, jalali: convertDate(day, { from: 'gregory', to: 'persian' }) }
+})</pre>
+<p>The server sends an empty element, and the picker appears in it when the page has loaded its JavaScript. For an inline picker, give the element around it a <code>min-height</code>, so that the page doesn't move at that moment.</p></article>
 <article id="modes" title="Selection modes">
 <p>Pass a string for a single value or a two-element tuple for a range. Dates are inclusive. Equal endpoints are allowed. Use a datetime range for overnight bookings.</p>
 <pre tabindex="0">date             '2025-03-21'

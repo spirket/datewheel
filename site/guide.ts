@@ -2,7 +2,7 @@
 // Each article there, and each heading with a name here, is one page with the same address in both languages.
 const url = "https://spirket.github.io/datewheel/";
 export const groups = [
-  { en: "Get started", fa: "شروع", names: ["install", "modes"] },
+  { en: "Get started", fa: "شروع", names: ["install", "nextjs", "nuxt", "modes"] },
   { en: "Usage", fa: "استفاده", names: ["views", "shortcuts", "forms", "zones", "customization", "style"] },
   { en: "Reference", fa: "مرجع", names: ["api", "conversion", "lite", "spinner"] },
 ];
