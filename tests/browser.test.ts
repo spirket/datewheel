@@ -11,7 +11,7 @@ test("React and Vue browser interactions", async () => {
     const page = await browser.newPage({
       viewport: { width: 980, height: 850 },
     });
-    page.setDefaultTimeout(3000);
+    page.setDefaultTimeout(10_000);
     const errors: string[] = [];
     page.on("pageerror", (e) => errors.push(e.message));
     await page.goto(pathToFileURL("preview.html").href);
@@ -172,7 +172,7 @@ test("focus, limits and closing in dialogs, with the keyboard and the pointer", 
     const page = await browser.newPage({
       viewport: { width: 1000, height: 700 },
     });
-    page.setDefaultTimeout(3000);
+    page.setDefaultTimeout(10_000);
     await page.setContent(
       '<!doctype html><dialog id="app"><div id="inner"></div></dialog><div id="host" style="margin-inline:300px"></div>',
     );

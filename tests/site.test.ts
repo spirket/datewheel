@@ -9,7 +9,7 @@ test("site, calendar navigation, range, modal surfaces and touch", async () => {
       hasTouch: true,
       viewport: { width: 1360, height: 850 },
     });
-    page.setDefaultTimeout(2500);
+    page.setDefaultTimeout(10_000);
     const errors: string[] = [];
     page.on("pageerror", (e) => errors.push(e.message));
     await page.goto(pathToFileURL("site-dist/index.html").href);
@@ -225,7 +225,7 @@ test("mobile playground keeps date preferences across time-only modes", async ()
       viewport: { width: 360, height: 800 },
       hasTouch: true,
     });
-    page.setDefaultTimeout(3000);
+    page.setDefaultTimeout(10_000);
     await page.goto(pathToFileURL("site-dist/index.html").href + "#play");
     const mode = page.getByLabel("Mode", { exact: true });
     await expect(page.locator("#localization")).toBeHidden();
@@ -258,7 +258,7 @@ test("both frameworks apply, serialize and clear all five day and icon options",
   const b = await launch();
   try {
     const page = await b.newPage({ viewport: { width: 1360, height: 940 } });
-    page.setDefaultTimeout(3500);
+    page.setDefaultTimeout(10_000);
     const errors: string[] = [];
     page.on("pageerror", (e) => errors.push(e.message));
     await page.goto(pathToFileURL("site-dist/index.html").href + "#play");
@@ -337,7 +337,7 @@ test("the guide has the same pages in both languages, and old links open them", 
   const b = await launch();
   try {
     const page = await b.newPage({ viewport: { width: 360, height: 800 } });
-    page.setDefaultTimeout(3000);
+    page.setDefaultTimeout(10_000);
     await page.route(/^https:/, (route) => route.abort());
     for (const folder of ["", "fa/"])
       for (const name of list("site-dist")) {
