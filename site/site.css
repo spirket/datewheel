@@ -112,6 +112,7 @@ h1 .what {
   line-height: 1.35;
   letter-spacing: -0.01em;
 }
+h1 .what:lang(fa) { letter-spacing: normal; line-height: 1.5; }
 .intro p {
   font-size: clamp(19px, 2vw, 24px);
   max-width: 440px;
