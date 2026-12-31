@@ -391,6 +391,90 @@ const settings = {
 - **آیکون‌ها:** کلیدها calendar، cancel، keyboard، picker، prev، next، today و confirm هستند. رشته یا تابعی بدهید که یک المان DOM تازه برمی‌گرداند. رشته همیشه متن است و HTML نمی‌پذیرد. اگر prev و next را عوض می‌کنید، جهت فلش را برای راست‌به‌چپ هم درست کنید.
 - نسخه‌ی Lite این گزینه‌ها را ندارد.
 
+<a name="migrate"></a>
+
+## مهاجرت از انتخابگر دیگر
+
+می‌توانید فیلدها را یکی‌یکی از `vue3-persian-datetime-picker` یا `react-multi-date-picker` منتقل کنید. تفاوت اصلی در مقدار است. مقدار در Datewheel یک رشته‌ی ساده مانند `2025-03-21` است که می‌توانید همان را به API بفرستید. کاربر همچنان تاریخ شمسی می‌بیند.
+
+### از vue3-persian-datetime-picker
+
+</div>
+
+```vue
+<!-- قبل -->
+<DatePicker v-model="day" format="YYYY-MM-DD" display-format="jYYYY/jMM/jDD" />
+
+<!-- بعد -->
+<DateWheel v-model="day" variant="calendar" presentation="popover"
+  display-calendar="persian" display-format="yyyy/MM/dd" locale="fa-IR" />
+```
+
+<div dir="rtl">
+
+انتخابگر قبلی بدون `format` متن شمسی مانند `1404/01/01` می‌دهد. اگر API یا دیتابیس شما چنین مقدارهایی دارد، با این گزینه‌ها آن‌ها را نگه دارید:
+
+</div>
+
+```vue
+<DateWheel v-model="day" variant="calendar" presentation="popover"
+  input-calendar="persian" input-format="yyyy/MM/dd" locale="fa-IR" />
+```
+
+<div dir="rtl">
+
+پکیج Datewheel از Moment استفاده نمی‌کند. اگر جای دیگری از برنامه به آن‌ها نیاز ندارد، `moment` و `moment-jalaali` را هم حذف کنید.
+
+### از react-multi-date-picker
+
+</div>
+
+```tsx
+// قبل
+import DatePicker from 'react-multi-date-picker'
+import persian from 'react-date-object/calendars/persian'
+import persian_fa from 'react-date-object/locales/persian_fa'
+
+const [day, setDay] = useState(new Date())
+
+<DatePicker value={day} onChange={setDay} calendar={persian} locale={persian_fa} />
+```
+
+```tsx
+// بعد
+import { DateWheel } from '@spirket/datewheel/react'
+import type { Value } from '@spirket/datewheel'
+import '@spirket/datewheel/style.css'
+
+const [day, setDay] = useState<Value>('2025-03-21')
+
+<DateWheel value={day} onChange={setDay} variant="calendar" presentation="popover"
+  displayCalendar="persian" displayFormat="yyyy/MM/dd" locale="fa-IR" />
+```
+
+<div dir="rtl">
+
+انتخابگر قبلی یک `DateObject` می‌دهد، پس کدی را که آن را به متن یا `Date` تبدیل می‌کند حذف کنید. اگر از قبل یک `Date` دارید، روز آن را در منطقه‌ی زمانی کاربران خود با قالب `yyyy-MM-dd` بنویسید.
+
+### نام جدید گزینه‌ها
+
+| vue3-persian-datetime-picker | react-multi-date-picker | Datewheel |
+| --- | --- | --- |
+| `type="datetime"` | پلاگین `TimePicker` | `mode="datetime"` |
+| `type="time"` | `disableDayPicker` با `TimePicker` | `mode="time"` |
+| `range` | `range` | `mode="date-range"` با یک زوج رشته |
+| `min`، `max` | `minDate`، `maxDate` | `min`، `max` با تقویم و قالب ورودی |
+| `disable` | `mapDays` با `disabled` | `disabledDates` |
+| `jump-minute` | ندارد | `minuteStep` |
+| `inline` | کامپوننت `Calendar` | `presentation="inline"` که پیش‌فرض است |
+| `color` | یک کلاس CSS | `theme.colors.primary` |
+| `clearable` | ندارد | `clearable` همراه با `onClear` یا `@clear` |
+
+در Vue نام گزینه‌های Datewheel را با خط تیره بنویسید، مانند `minute-step`.
+
+- مقدار در Datewheel وقتی تغییر می‌کند که کاربر آن را تایید کند. انتخابگرهای قبلی می‌توانند با هر کلیک آن را تغییر دهند.
+- انتخاب چند تاریخ جدا از هم و حالت فقط ماه یا فقط سال وجود ندارد. اگر فیلدی به یکی از این‌ها نیاز دارد، همان انتخابگر قبلی را در آن نگه دارید.
+
 <a name="development"></a>
 
 ## توسعه‌ی پکیج

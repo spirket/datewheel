@@ -4,7 +4,7 @@ const url = "https://spirket.github.io/datewheel/";
 export const groups = [
   { en: "Get started", fa: "شروع", names: ["install", "nextjs", "nuxt", "modes"] },
   { en: "Usage", fa: "استفاده", names: ["views", "shortcuts", "forms", "zones", "customization", "style"] },
-  { en: "Reference", fa: "مرجع", names: ["api", "conversion", "lite", "spinner"] },
+  { en: "Reference", fa: "مرجع", names: ["api", "conversion", "lite", "spinner", "migrate"] },
 ];
 const names = groups.flatMap((group) => group.names);
 export type Page = { title: string; html: string };
@@ -80,13 +80,20 @@ function convert(block: string, heading?: string) {
   return "<p>" + inline(block) + "</p>";
 }
 
+// A page whose name in the menu is shorter than its title for search engines.
+const titles: Record<string, Record<"en" | "fa", string>> = {
+  migrate: {
+    en: "Migrate from vue3-persian-datetime-picker or react-multi-date-picker",
+    fa: "مهاجرت از vue3-persian-datetime-picker و react-multi-date-picker",
+  },
+};
 const text = {
   en: { spirket: "Spirket", home: "", play: "Playground", docs: "Docs", packages: "Packages", other: "فارسی", next: "→", site: "Datewheel for React and Vue" },
   fa: { spirket: "اسپرکت", home: "fa/", play: "آزمایشگاه", docs: "مستندات", packages: "پکیج‌ها", other: "English", next: "←", site: "Datewheel برای React و Vue" },
 };
 const plain = (html: string) => html.replace(/<[^>]+>/g, "").replace(/\s+/g, " ").trim();
 // A description ends with a whole sentence where one fits.
-const describe = (html: string) => {
+export const describe = (html: string) => {
   const first = html.match(/<(?:p|li)>([\s\S]*?)<\/(?:p|li)>/);
   const all = plain(first?.[1] ?? "");
   if (all.length <= 160) return all;
@@ -120,6 +127,7 @@ export function guide(lang: "en" | "fa", pages: Pages): Map<string, string> {
         )
         .join("");
       const heading = lang === "fa" ? inline(title) : title;
+      const page = titles[name]?.[lang] ?? plain(heading);
       const next = names[i + 1];
       const description = lang === "fa" ? describe(html) : describe(html).replaceAll('"', "&quot;");
       return [
@@ -127,11 +135,11 @@ export function guide(lang: "en" | "fa", pages: Pages): Map<string, string> {
         `<!doctype html>
 <html lang="${lang}" dir="${lang === "fa" ? "rtl" : "ltr"}"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>${plain(heading)} | ${t.site}</title>
+<title>${page} | ${t.site}</title>
 <meta name="description" content="${description}">
 <link rel="canonical" href="${url}${t.home}${name}/">
 <link rel="alternate" hreflang="en" href="${url}${name}/"><link rel="alternate" hreflang="fa" href="${url}fa/${name}/"><link rel="alternate" hreflang="x-default" href="${url}${name}/">
-<meta property="og:title" content="${plain(heading)} | ${t.site}"><meta property="og:description" content="${description}">
+<meta property="og:title" content="${page} | ${t.site}"><meta property="og:description" content="${description}">
 <meta property="og:image" content="https://spirket.github.io/package-media/datewheel.png">
 <meta name="theme-color" content="#fcfaf1">
 <link rel="icon" href="${up}mark.svg">

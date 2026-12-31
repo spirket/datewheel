@@ -1,6 +1,6 @@
 import { build } from "esbuild";
 import { readFileSync, mkdirSync, writeFileSync, copyFileSync } from "node:fs";
-import { directory, english, guide, persian, sections } from "./guide.ts";
+import { describe, directory, english, groups, guide, persian, sections } from "./guide.ts";
 const js = (
   await build({
     entryPoints: ["site/main.ts"],
@@ -66,4 +66,38 @@ const pages = ["", "fa/", ...paths.map(([path]) => path)].map((path) => "<url><l
 writeFileSync(
   "site-dist/sitemap.xml",
   '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">' + pages.join("") + "</urlset>",
+);
+
+// llms.txt lists the pages for language models, as https://llmstxt.org describes.
+const site = "https://spirket.github.io/datewheel/";
+const text = (html: string) => html.replaceAll("&lt;", "<").replaceAll("&gt;", ">").replaceAll("&quot;", '"').replaceAll("&amp;", "&");
+const list = (pages: typeof en, folder: string, lang: "en" | "fa") =>
+  groups
+    .map(
+      (group) =>
+        `### ${group[lang]}\n\n` +
+        group.names.map((name) => `- [${text(pages.get(name)!.title)}](${site}${folder}${name}/): ${text(describe(pages.get(name)!.html))}\n`).join(""),
+    )
+    .join("\n");
+writeFileSync(
+  "site-dist/llms.txt",
+  `# Datewheel
+
+> Date, time and range picker for React and Vue, with a calendar or scrolling wheels. It shows Jalali (Persian), Gregorian, Umm al-Qura and Buddhist dates, and returns plain strings such as 2025-03-21. MIT license.
+
+Install it with \`npm install @spirket/datewheel\`. React uses \`@spirket/datewheel/react\`, Vue uses \`@spirket/datewheel/vue\`, and both need \`@spirket/datewheel/style.css\`.
+
+## The guide
+
+- [The whole guide in one Markdown file](https://raw.githubusercontent.com/spirket/datewheel/main/README.md)
+
+${list(en, "", "en")}
+## The guide in Persian
+
+${list(fa, "fa/", "fa")}
+## Source
+
+- [Repository](https://github.com/spirket/datewheel)
+- [npm](https://www.npmjs.com/package/@spirket/datewheel)
+`,
 );
