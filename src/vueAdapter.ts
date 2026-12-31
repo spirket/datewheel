@@ -21,6 +21,7 @@ export function vueAdapter(extra?: typeof import("./extras.js")) {
         value: props.modelValue,
         onChange: (v: Value) => emit("update:modelValue", v),
         onCancel: () => emit("cancel"),
+        onClear: () => emit("clear"),
       });
       onMounted(() => {
         const update = mount(root.value!, read(), extra);
@@ -31,11 +32,18 @@ export function vueAdapter(extra?: typeof import("./extras.js")) {
     },
     {
       name: "DateWheel",
-      props: (
-        "modelValue mode inputCalendar inputFormat displayFormat outputFormat hourCycle displayCalendar outputCalendar direction locale theme minuteStep min max messages" +
-        (extra?.fullProps ?? "")
-      ).split(" ") as (keyof VueProps)[],
-      emits: { "update:modelValue": (_v: Value) => true, cancel: () => true },
+      props: Object.assign(
+        Object.fromEntries(
+          ("modelValue mode inputCalendar inputFormat displayFormat outputFormat hourCycle displayCalendar outputCalendar direction locale theme minuteStep min max name messages" +
+            (extra?.fullProps ?? "")
+          )
+            .split(" ")
+            .map((key) => [key, null]),
+        ),
+        // Only these take an attribute without a value.
+        { clearable: Boolean, disabled: Boolean },
+      ) as unknown as (keyof VueProps)[],
+      emits: { "update:modelValue": (_v: Value) => true, cancel: () => true, clear: () => true },
     },
   );
 }

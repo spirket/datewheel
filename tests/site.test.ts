@@ -365,12 +365,23 @@ test("the guide has the same pages in both languages, and old links open them", 
       ["#modes", "modes/"],
       ["#quickstart", "install/"],
       ["fa/#forms", "fa/forms/"],
-      ["fa/", "fa/install/"],
+      ["fa/#quickstart", "fa/install/"],
     ] as const) {
       await page.goto("about:blank");
       await page.goto(url(from), { waitUntil: "commit" });
       await expect(page).toHaveURL(url(to));
     }
+
+    // The Persian home page starts in the Jalali calendar and gives a Gregorian value.
+    await page.goto("about:blank");
+    await page.goto(url("fa/"));
+    expect(
+      await page.evaluate(() => document.documentElement.scrollWidth),
+    ).toBeLessThanOrEqual(360);
+    await expect(page.locator("#mount")).toContainText("اردیبهشت");
+    await page.locator("#mount .sdw-confirm, #mount button", { hasText: "تأیید" }).click();
+    await expect(page.locator("#result")).toHaveText('["2026-05-08","2026-05-14"]');
+    await expect(page.locator(".directory a")).toHaveCount(list("site-dist").length);
   } finally {
     files.close();
     await b.close();

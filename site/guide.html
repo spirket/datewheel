@@ -77,7 +77,19 @@ const day = useField&lt;string&gt;('day', undefined, { initialValue: '2026-05-08
 &lt;template&gt;
   &lt;DateWheel v-bind="veeField(day)" variant="calendar" /&gt;
 &lt;/template&gt;</pre>
-</article>
+<h2>Clear, disable and submit</h2>
+<pre tabindex="0">// React
+&lt;DateWheel value={day} onChange={setDay} name="birthday" disabled={saving}
+  clearable onClear={() =&gt; setDay(undefined)} /&gt;
+
+// Vue
+&lt;DateWheel v-model="day" name="birthday" :disabled="saving"
+  clearable @clear="day = undefined" /&gt;</pre>
+<dl>
+<dt>clearable</dt><dd>Adds a Clear button while there is a value. It runs onClear, or the clear event in Vue, and changes nothing itself. Clear your model there. The form helpers do it for you. A single value becomes an empty string and a range becomes null.</dd>
+<dt>disabled</dt><dd>Blocks the picker, or its trigger, and closes an open popover.</dd>
+<dt>name</dt><dd>Submits the value with the HTML form around the picker, as the text you passed in value. A range is two entries of the same name, start first. An empty field sends an empty string and a disabled picker sends nothing.</dd>
+</dl></article>
 <article id="conversion" title="Calendar conversion">
 <p>Use <code>gregory</code>, <code>persian</code>, <code>islamic-umalqura</code> or <code>buddhist</code>. Umm al-Qura uses tabulated years 1300–1600 AH and a civil approximation outside that range. Limit dates when exact table coverage matters.</p>
 <pre tabindex="0">import { convertDate } from '@spirket/datewheel/core'
@@ -133,7 +145,7 @@ const settings = {
 <dt>icons</dt><dd>Use text or a function that creates a fresh DOM node for calendar, cancel, keyboard, picker, prev, next, today or confirm. The title artwork uses calendar. The manual entry toggle uses keyboard and picker. Provide direction-appropriate navigation icons for RTL. Omitted keys keep their defaults.</dd>
 <dt>holidays</dt><dd>Each entry has a date, title and optional CSS color. The calendar marks the day with a dot and adds the title to the accessible label and tooltip. The last entry for a date wins.</dd>
 <dt>weekendDays</dt><dd>0 is Sunday and 6 is Saturday. An empty array removes highlighting. Defaults to Friday for the Persian calendar and Sunday otherwise. This is independent of weekStartsOn.</dd>
-<dt>disabledDates</dt><dd>Blocks confirmation of any date or inclusive range containing a blocked day. Applies to grid, wheel, typed dates and Today, including date and time combinations. Time-only modes ignore day rules. Use messages.invalid for custom feedback.</dd>
+<dt>disabledDates</dt><dd>Use a list of dates or a function. <code>({ weekday }) =&gt; weekday === 5</code> closes every Friday. The function gets the Gregorian date and the weekday, where 0 is Sunday. Blocks confirmation of any date or inclusive range containing a blocked day. Applies to grid, wheel, typed dates and Today, including date and time combinations. Time-only modes ignore day rules. Use messages.invalid for custom feedback.</dd>
 <dt>renderDay</dt><dd>Receives a DayInfo object with date, day (display day number), weekday, weekend, holiday, selected (endpoint), inRange and disabled. Return a short string, a fresh non-interactive DOM node or null. The localized day number stays visible. Strings are plain text. Use trusted nodes, not HTML, JSX or Vue VNodes. Replace callbacks when their data changes.</dd>
 </dl><p>Day markings and annotations appear on the calendar grid. The Lite adapters omit all five options.</p></article>
 <article id="api" title="API reference">
@@ -148,7 +160,8 @@ const settings = {
 <dt>hourCycle · minuteStep</dt><dd>12 or 24, default 24. Step defaults to 1 and must divide 60. Supplied minutes must align with the step in the display zone.</dd>
 <dt>timeZone · inputTimeZone · outputTimeZone</dt><dd>Display uses the input zone when omitted. Input defaults to the display zone and output defaults to input. With no zones, values remain wall times and Now uses the device clock.</dd>
 <dt>disambiguation</dt><dd>reject (default), earlier, later or compatible. See <a href="#zones">DST details</a>.</dd>
-<dt>messages · theme</dt><dd>Override any label using date, time, datetime, today, now, confirm, cancel, type, wheel, start, end, year, month, day, hour, minute, invalid or range. Example <code>messages={{ confirm: 'Book' }}</code>. See <a href="#style">theme keys</a>.</dd></dl></article>
+<dt>clearable · disabled · name</dt><dd>All off by default. See <a href="#forms">form bindings</a>.</dd>
+<dt>messages · theme</dt><dd>Override any label using date, time, datetime, today, now, confirm, cancel, type, wheel, start, end, year, month, day, hour, minute, invalid, range or clear. Example <code>messages={{ confirm: 'Book' }}</code>. See <a href="#style">theme keys</a>.</dd></dl></article>
 <article id="lite" title="Lite &amp; SSR"><p>Use the lite entry for inline wheels with manual entry, themes and calendar conversion. Omit variant, presentation, weekStartsOn and time-zone settings.</p>
 <pre tabindex="0">import { DateWheel } from '@spirket/datewheel/react/lite'
 // or '@spirket/datewheel/vue/lite'

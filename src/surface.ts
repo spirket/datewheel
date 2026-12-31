@@ -27,6 +27,7 @@ export function surface(host: HTMLElement) {
     opener.className = "sdw-trigger";
     opener.textContent = chosen ?? text;
     opener.title = chosen ? text : "";
+    opener.disabled = panel.inert;
     opener.lang = panel.lang;
     opener.dir = panel.dir;
     opener.style.background = panel.style.getPropertyValue("--sdw-primary");

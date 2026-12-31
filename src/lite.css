@@ -151,6 +151,7 @@
   font-weight: 600;
   min-height: 48px;
 }
+.sdw-panel[inert],
 .sdw-panel button:disabled {
   opacity: 0.5;
   cursor: default;

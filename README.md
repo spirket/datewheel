@@ -11,7 +11,7 @@ Datewheel is a TypeScript date picker for React and Vue. Choose dates on a calen
 ![TypeScript](https://img.shields.io/badge/TypeScript-included-2256ad)
 [![npm version](https://img.shields.io/npm/v/@spirket/datewheel)](https://www.npmjs.com/package/@spirket/datewheel) [![Monthly downloads](https://img.shields.io/npm/dm/@spirket/datewheel)](https://www.npmjs.com/package/@spirket/datewheel)
 
-![Full adapter size](https://img.shields.io/badge/gzip-under%2015%20KiB-14694b)
+![Full adapter size](https://img.shields.io/badge/gzip-under%2016%20KiB-14694b)
 
 [![Light date range calendar and dark date and time wheels](https://spirket.github.io/package-media/datewheel-variants.png)](https://spirket.github.io/datewheel/#play)
 
@@ -26,7 +26,7 @@ Install `@spirket/datewheel` with your preferred package manager.
 | Yarn | `yarn add @spirket/datewheel` |
 | Bun | `bun add @spirket/datewheel` |
 
-The full adapters are under 15 KiB each after minification and gzip, excluding framework peers and CSS. Import only the adapter you use. [See the size checks](https://github.com/spirket/datewheel/blob/main/tests/size.ts).
+The full adapters are under 16 KiB each after minification and gzip, excluding framework peers and CSS. Import only the adapter you use. [See the size checks](https://github.com/spirket/datewheel/blob/main/tests/size.ts).
 
 ### React
 
@@ -118,6 +118,19 @@ const day = useField<string>('day', undefined, { initialValue: '2026-05-08' })
 </template>
 ```
 
+
+## Clear, disable and submit
+
+```tsx
+<DateWheel value={day} onChange={setDay} name="birthday" disabled={saving}
+  clearable onClear={() => setDay(undefined)} />
+```
+
+In Vue write `<DateWheel v-model="day" name="birthday" clearable @clear="day = undefined" />`.
+
+- `clearable` adds a Clear button while there is a value. It calls `onClear` (Vue `clear`) and changes nothing itself, so clear your model there. The form helpers do it for you: a single value becomes an empty string and a range becomes null.
+- `disabled` blocks the picker, or its trigger, and closes an open popover.
+- `name` submits the value with the HTML form around the picker, as the text you passed in `value`. A range is two entries of the same name, start first. An empty field sends an empty string, and a disabled picker sends nothing.
 
 ## Model
 
@@ -255,6 +268,7 @@ const settings = {
 ```
 
 - Supply your region's holidays using Gregorian `yyyy-MM-dd` keys in the display time zone. Switching calendars preserves those dates. A holiday adds a marker, tooltip and accessible label. The last entry per date wins.
+- `disabledDates` also takes a function: `disabledDates: ({ weekday }) => weekday === 5` closes every Friday. It gets the Gregorian `date` and the `weekday`, where 0 is Sunday.
 - `disabledDates` blocks any selection containing a listed date, including the interior of a range. This applies to wheel, grid, Today and manual entry. Time-only modes ignore it. Customize the error with `messages.invalid`.
 - `weekendDays` controls highlighting separately from weekStartsOn. Sunday is 0 and Saturday is 6. Defaults are Friday for Persian and Sunday otherwise. Use [] for none.
 - `renderDay` receives DayInfo with date, day, weekday, weekend, holiday, selected, inRange and disabled. Return short text, a fresh non-interactive DOM node, or null below the day number. The day and weekend decorations appear in the grid only.

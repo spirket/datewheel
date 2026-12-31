@@ -157,6 +157,10 @@
   cursor: pointer;
   font: 600 16px system-ui;
 }
+.sdw-trigger:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
 .sdw-dialog {
   padding: 0;
   border: 0;
