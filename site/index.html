@@ -13,16 +13,20 @@
 <meta property="og:title" content="Datewheel by Spirket"><meta property="og:description" content="Choose a date in one calendar and return it in another. Interactive React and Vue examples.">
 <meta property="og:image" content="https://spirket.github.io/package-media/datewheel.png">
 <meta name="twitter:card" content="summary_large_image">
-<link rel="alternate" hreflang="en" href="https://spirket.github.io/datewheel/"><link rel="alternate" hreflang="fa" href="https://spirket.github.io/datewheel/fa/"><link rel="alternate" hreflang="x-default" href="https://spirket.github.io/datewheel/">
 <meta name="theme-color" content="#fcfaf1">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%23095634' rx='8'/%3E%3Ccircle cx='16' cy='16' r='8' stroke='white' stroke-width='4' fill='none'/%3E%3C/svg%3E">
 <script src="https://spirket.github.io/assets/packages-menu.js" defer></script>
+<script>
+// The guide was a part of this page. Old links to its sections open their pages.
+const old = location.hash.slice(1)
+if ({{sections}}.includes(old)) location.replace((old === 'quickstart' ? 'install' : old) + '/')
+</script>
 <style>/*CSS*/</style>
 </head>
 <body>
 <a class="skip" href="#play">Skip to playground</a>
 <header class="wrap"><div class="names"><a class="spirket" href="https://spirket.github.io/">Spirket</a><a class="brand" href="#home"><svg width="32" height="32" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="10" fill="#115632"/><path d="M8 11h16M8 16h16M11 21h10" stroke="#fffbea" stroke-width="2.6" stroke-linecap="round"/><circle cx="21" cy="16" r="3" fill="#ffc760"/></svg> Datewheel</a></div>
-<nav><a href="#play">Playground</a><a href="#install">Install</a><a href="#docs">Docs</a><a href="https://www.npmjs.com/package/@spirket/datewheel">npm ↗</a><a href="https://github.com/spirket/datewheel">GitHub ↗</a><spirket-packages lang="en" current="datewheel"><a href="https://spirket.github.io/packages/">Packages</a></spirket-packages><a href="https://spirket.github.io/datewheel/fa/" lang="fa" hreflang="fa">فارسی</a></nav></header>
+<nav><a href="#play">Playground</a><a href="install/">Docs</a><a href="https://www.npmjs.com/package/@spirket/datewheel">npm ↗</a><a href="https://github.com/spirket/datewheel">GitHub ↗</a><spirket-packages lang="en" current="datewheel"><a href="https://spirket.github.io/packages/">Packages</a></spirket-packages><a href="fa/install/" lang="fa" hreflang="fa">فارسی</a></nav></header>
 <main id="home">
 <div class="land">
 <svg class="hills" viewBox="0 0 1500 400" preserveAspectRatio="none" aria-hidden="true">
@@ -36,7 +40,7 @@
 <div class="intro">
 <h1>Datewheel</h1>
 <p>Pick dates in the calendar your users know. Send your API the format it expects.</p>
-<div class="links"><a class="cta" href="#play">Try the playground ↘</a><a href="#docs">Read the docs →</a></div>
+<div class="links"><a class="cta" href="#play">Try the playground ↘</a><a href="install/">Read the docs →</a></div>
 <small>React &nbsp;·&nbsp; Vue &nbsp;·&nbsp; TypeScript</small>
 <div class="package-stats">
 <a href="https://www.npmjs.com/package/@spirket/datewheel">npm v{{version}}</a>
@@ -78,7 +82,7 @@
 </div>
 <p id="day-hint">Try the sample dates in May 2026. A holiday stays selectable unless you block it.</p>
 <p id="holiday-key" hidden><span style="color:#b44120">●</span> May 1 · Labour Day &nbsp; <span style="color:#8052b1">●</span> May 12 · Sample holiday</p>
-<a href="#customization">Customize in code ↓</a></details>
+<a href="customization/">Customize in code →</a></details>
 </div>
 <div class="stage"><div id="mount"></div><div class="result"><output id="result" aria-live="polite">Confirm a selection to see its value.</output></div></div></div>
 <div class="codebox" id="example-code"><div><strong id="language">React</strong><button id="copy">Copy code</button></div><pre tabindex="0"><code id="snippet"></code></pre></div>
@@ -93,157 +97,7 @@
 <p>Use React 18+ or Vue 3.5+ and an ESM bundler. Import the CSS once. The two framework adapters are independent.</p>
 </section>
 <section class="wrap" id="docs"><h2>Documentation</h2>
-<div class="docs"><aside><a href="#quickstart">Quick start</a><a href="#modes">Selection modes</a><a href="#views">Layouts &amp; controls</a><a href="#shortcuts">Range shortcuts</a><a href="#forms">Form bindings</a><a href="#conversion">Calendar conversion</a><a href="#zones">Time zones &amp; DST</a><a href="#style">Themes</a><a href="#customization">Icons &amp; day rules</a><a href="#api">API reference</a><a href="#lite">Lite &amp; SSR</a></aside>
-<div class="guide">
-<article id="quickstart"><h3>Quick start</h3>
-<p>Start with a Gregorian value. Pick a date in Jalali and confirm to get a Gregorian string back.</p>
-<h4>React · TypeScript</h4>
-<pre tabindex="0">import { useState } from 'react'
-import { DateWheel } from '@spirket/datewheel/react'
-import type { Value } from '@spirket/datewheel'
-import '@spirket/datewheel/style.css'
-
-export function Booking() {
-  const [day, setDay] = useState&lt;Value&gt;('2025-03-21')
-  return &lt;DateWheel value={day} onChange={setDay}
-    displayCalendar="persian" locale="fa-IR"
-    variant="calendar" presentation="responsive" /&gt;
-}</pre>
-<h4>Vue · TypeScript</h4>
-<pre tabindex="0">&lt;script setup lang="ts"&gt;
-import { ref } from 'vue'
-import { DateWheel } from '@spirket/datewheel/vue'
-import type { Value } from '@spirket/datewheel'
-import '@spirket/datewheel/style.css'
-const day = ref&lt;Value&gt;('2025-03-21')
-&lt;/script&gt;
-&lt;template&gt;
-  &lt;DateWheel v-model="day" display-calendar="persian"
-    locale="fa-IR" variant="calendar" presentation="responsive" /&gt;
-&lt;/template&gt;</pre>
-<p>Use matching input and output settings when feeding the result back to the component. For different formats, calendars or zones, pass a one-way value and store the emitted result separately.</p></article>
-<article id="modes"><h3>Selection modes</h3>
-<p>Pass a string for a single value or a two-element tuple for a range. Dates are inclusive. Equal endpoints are allowed. Use a datetime range for overnight bookings.</p>
-<pre tabindex="0">date             '2025-03-21'
-time             '09:30'
-datetime         '2025-03-21T09:30'
-date-range       ['2025-03-21', '2025-03-25']
-time-range       ['09:00', '17:30']
-datetime-range   ['2025-03-21T09:00', '2025-03-22T11:00']</pre>
-<p>Start and End choose the endpoint. Selecting a start in the grid activates End. While editing End, picking a day before Start moves Start to that day and keeps End unchanged. If a new start exceeds the old end, both move to the new start. Confirm commits the draft. Cancel restores the supplied model.</p></article>
-<article id="views"><h3>Layouts &amp; controls</h3>
-<p>For <code>date</code>, <code>date-range</code>, <code>datetime</code> and <code>datetime-range</code>, set <code>variant</code> in code to <code>wheel</code> for scrolling or <code>calendar</code> for a fixed month grid. Legacy <code>hybrid</code> renders a fixed calendar. The time part always uses wheels. Use the keyboard icon to type the display format directly.</p>
-<p>Use <code>inline</code> inside a page. <code>popover</code> anchors a modal dialog to its trigger, while <code>bottom-sheet</code> opens at the bottom. <code>responsive</code> switches at 640 CSS pixels. Escape or pressing the backdrop cancels. The trigger shows the current value, and its label when there is none.</p>
-<p>Drag or tap a wheel, scroll, or focus it and use Up/Down, Page Up/Down and Home/End. In the calendar, move with arrows, change months with Page Up/Down, and select with Enter or Space. Horizontal keys follow direction. Reduced motion skips momentum and easing.</p></article>
-<article id="shortcuts"><h3>Range shortcuts and calendar navigation</h3>
-<pre tabindex="0">import { calendarControls } from '@spirket/datewheel/controls'
-
-const controls = calendarControls({
-  quickJump: true,
-  presets: [{ label: 'Last 7 days', days: 7 }, { label: 'Last 30 days', days: 30 }],
-})</pre>
-<p>Pass <code>controls={controls}</code> in React or <code>:controls="controls"</code> in Vue. Set <code>variant="calendar"</code> to show one month at a time. Use the previous and next arrows or jump directly to a month and year. Navigation leaves the draft unchanged.</p>
-<p>Presets work with date-range and datetime-range on grids and wheels. Each positive integer counts calendar days including today. Both endpoints use the current display time rounded down to the minute step. Supply your own localized labels. Confirmation still checks bounds, disabled days and time zones. The Lite adapter omits controls.</p>
-</article>
-<article id="forms"><h3>Form bindings</h3>
-<p>Install the form library you use. Both helpers are optional. Confirming writes the value and marks the field touched. Cancelling marks it touched without changing the model. Match the field to the mode, using a string for a single value or a readonly pair for a range. Use matching input and output calendars and formats when binding directly.</p>
-<h4>React Hook Form</h4>
-<pre tabindex="0">import { useForm, useController } from 'react-hook-form'
-import { DateWheel } from '@spirket/datewheel/react'
-import { hookFormField } from '@spirket/datewheel/forms'
-
-export function Booking() {
-  const { control } = useForm({ defaultValues: { day: '2026-05-08' } })
-  const { field } = useController({ name: 'day', control })
-  return &lt;DateWheel {...hookFormField(field)} variant="calendar" /&gt;
-}</pre>
-<h4>Vue and vee-validate</h4>
-<pre tabindex="0">&lt;script setup lang="ts"&gt;
-import { useField } from 'vee-validate'
-import { DateWheel } from '@spirket/datewheel/vue'
-import { veeField } from '@spirket/datewheel/forms'
-
-const day = useField&lt;string&gt;('day', undefined, { initialValue: '2026-05-08' })
-&lt;/script&gt;
-&lt;template&gt;
-  &lt;DateWheel v-bind="veeField(day)" variant="calendar" /&gt;
-&lt;/template&gt;</pre>
-</article>
-<article id="conversion"><h3>Calendar conversion</h3>
-<p>Use <code>gregory</code>, <code>persian</code>, <code>islamic-umalqura</code> or <code>buddhist</code>. Umm al-Qura uses tabulated years 1300–1600 AH and a civil approximation outside that range. Limit dates when exact table coverage matters.</p>
-<pre tabindex="0">import { convertDate } from '@spirket/datewheel/core'
-convertDate('1404-01-01', {
-  from: 'persian', to: 'gregory'
-}) // '2025-03-21'</pre>
-<p>Use yyyy-MM-dd, yyyy/MM/dd, dd/MM/yyyy or MM/dd/yyyy. Manual input accepts ASCII, Persian, Arabic and Thai digits. Output uses ASCII digits. Use a literal T between date and time.</p></article>
-<article id="zones"><h3>Time zones &amp; DST</h3>
-<p>Use IANA names with datetime or datetime-range. The example shows January 2 at 08:15 in Tokyo and sends January 1 at 23:15 UTC when confirmed unchanged.</p>
-<pre tabindex="0">&lt;DateWheel mode="datetime" value="2026-01-01T23:15"
-  inputTimeZone="UTC" timeZone="Asia/Tokyo"
-  outputTimeZone="UTC" disambiguation="reject"
-  onChange={console.log} /&gt;</pre>
-<p>Values are minute-precision local strings, without a trailing Z or offset. Keep the zone alongside each value. Date-only values never shift. For time-only controls the zone affects Now, with no cross-zone conversion. Use datetime for an exact date and time.</p>
-<p>By default missing or repeated local times block confirmation. Earlier and later choose the corresponding instant. Compatible chooses earlier on overlaps and later in gaps. A converted ambiguous wall time cannot retain an offset in a plain string. Use UTC models and choose the appropriate policy. Invalid zone names and malformed external models throw.</p></article>
-<article id="style"><h3>Themes</h3>
-<pre tabindex="0">const theme = {
-  mode: 'light', radius: 24, fontFamily: 'system-ui',
-  colors: { primary: '#075d34', contrast: '#ffffff',
-    background: '#fffcf6', foreground: '#123d29',
-    muted: '#eef2e5', selection: '#d9edd3',
-    selected: '#0b482a' }
-} as const</pre>
-<p>Pass <code>theme</code> to either component. Set the mode in code to light (default), dark or system. CSS variables on an ancestor use the same color names with a <code>--sdw-</code> prefix. For example, set <code>--sdw-primary</code> for actions and <code>--sdw-selection</code> for the highlight. Check contrast after customizing.</p>
-</article>
-<article id="customization"><h3>Icons &amp; day rules</h3>
-<p>Pass these options to the full React or Vue component. Use Gregorian <code>yyyy-MM-dd</code> keys for the local day in the display time zone, even when showing Jalali dates or returning another calendar. No holiday data is bundled. Supply dates for your region and year.</p>
-<pre tabindex="0">import type { Options } from '@spirket/datewheel/react'
-// Vue uses the same types from @spirket/datewheel/vue
-const settings = {
-  variant: 'calendar',
-  icons: { cancel: '✕', confirm: '✓', calendar: () =&gt; {
-    const icon = document.createElementNS('http://www.w3.org/2000/svg', 'svg')
-    icon.setAttribute('viewBox', '0 0 24 24')
-    const star = document.createElementNS(icon.namespaceURI, 'path')
-    star.setAttribute('d', 'M12 1L15 9H23L17 14L19 22L12 17L5 22L7 14L1 9H9Z')
-    star.setAttribute('fill', 'currentColor')
-    icon.append(star)
-    return icon
-  }},
-  holidays: [{ date: '2026-05-01', title: 'Labour Day', color: '#b44120' }],
-  weekendDays: [5, 6],
-  disabledDates: ['2026-05-18', '2026-05-19'],
-  renderDay: ({ disabled, weekend }) =&gt;
-    disabled ? null : weekend ? '$95' : '$70'
-} satisfies Options</pre>
-<pre tabindex="0">// React
-&lt;DateWheel {...settings} value="2026-05-08" /&gt;
-
-// Vue
-&lt;DateWheel v-bind="settings" model-value="2026-05-08" /&gt;</pre>
-<dl>
-<dt>icons</dt><dd>Use text or a function that creates a fresh DOM node for calendar, cancel, keyboard, picker, prev, next, today or confirm. The title artwork uses calendar. The manual entry toggle uses keyboard and picker. Provide direction-appropriate navigation icons for RTL. Omitted keys keep their defaults.</dd>
-<dt>holidays</dt><dd>Each entry has a date, title and optional CSS color. The calendar marks the day with a dot and adds the title to the accessible label and tooltip. The last entry for a date wins.</dd>
-<dt>weekendDays</dt><dd>0 is Sunday and 6 is Saturday. An empty array removes highlighting. Defaults to Friday for the Persian calendar and Sunday otherwise. This is independent of weekStartsOn.</dd>
-<dt>disabledDates</dt><dd>Blocks confirmation of any date or inclusive range containing a blocked day. Applies to grid, wheel, typed dates and Today, including date and time combinations. Time-only modes ignore day rules. Use messages.invalid for custom feedback.</dd>
-<dt>renderDay</dt><dd>Receives a DayInfo object with date, day (display day number), weekday, weekend, holiday, selected (endpoint), inRange and disabled. Return a short string, a fresh non-interactive DOM node or null. The localized day number stays visible. Strings are plain text. Use trusted nodes, not HTML, JSX or Vue VNodes. Replace callbacks when their data changes.</dd>
-</dl><p>Day markings and annotations appear on the calendar grid. The Lite adapters omit all five options.</p></article>
-<article id="api"><h3>API reference</h3>
-<dl>
-<dt>value · modelValue</dt><dd>Optional string or readonly pair. Defaults to today or now, clamped to limits. React onChange and Vue update:modelValue run on confirmation. onCancel or Vue cancel signals dismissal.</dd>
-<dt>mode · variant · presentation</dt><dd>Defaults to date, wheel and inline. See <a href="#modes">selection modes</a> and <a href="#views">layouts</a>.</dd>
-<dt>inputCalendar · displayCalendar · outputCalendar</dt><dd>Input defaults to gregory. Display and output default to input.</dd>
-<dt>inputFormat · displayFormat · outputFormat</dt><dd>Input and numeric display default to yyyy-MM-dd. Output defaults to input. Month names follow locale.</dd>
-<dt>locale · direction · weekStartsOn</dt><dd>Label languages are en, fa, ar, de, fr, es, tr, zh, ja and th. The component defaults to en. In the playground, Automatic uses Persian for a Jalali display and English otherwise. Choose a language or direction to override it. The generated code includes the resolved locale. Direction defaults to rtl for fa and ar, otherwise ltr. Week start is 0 for Sunday through 6 for Saturday.</dd>
-<dt>min · max</dt><dd>Inclusive limits in the input settings. Reversed ranges and invalid typed dates disable confirmation.</dd>
-<dt>hourCycle · minuteStep</dt><dd>12 or 24, default 24. Step defaults to 1 and must divide 60. Supplied minutes must align with the step in the display zone.</dd>
-<dt>timeZone · inputTimeZone · outputTimeZone</dt><dd>Display uses the input zone when omitted. Input defaults to the display zone and output defaults to input. With no zones, values remain wall times and Now uses the device clock.</dd>
-<dt>disambiguation</dt><dd>reject (default), earlier, later or compatible. See <a href="#zones">DST details</a>.</dd>
-<dt>messages · theme</dt><dd>Override any label using date, time, datetime, today, now, confirm, cancel, type, wheel, start, end, year, month, day, hour, minute, invalid or range. Example <code>messages={{ confirm: 'Book' }}</code>. See <a href="#style">theme keys</a>.</dd></dl></article>
-<article id="lite"><h3>Lite &amp; SSR</h3><p>Use the lite entry for inline wheels with manual entry, themes and calendar conversion. Omit variant, presentation, weekStartsOn and time-zone settings.</p>
-<pre tabindex="0">import { DateWheel } from '@spirket/datewheel/react/lite'
-// or '@spirket/datewheel/vue/lite'
-import '@spirket/datewheel/lite.css'</pre>
-<p>Server rendering returns a stable host. Interaction starts after mounting in the browser. Use a client component in Next.js. The picker requires modern Intl calendar support.</p></article>
-</div></div></section></main>
+<!--DOCS-->
+</section></main>
 <footer class="wrap"><a href="#home">↑ Datewheel</a><a href="https://www.npmjs.com/package/@spirket/datewheel">npm ↗</a><a href="https://spirket.github.io/">Spirket ↗</a></footer>
 <script>/*JS*/</script></body></html>

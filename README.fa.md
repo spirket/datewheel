@@ -4,7 +4,7 @@
 
 با این پکیج، کاربر تاریخ، ساعت یا بازه را از تقویم یا چرخ‌های اسکرولی انتخاب می‌کند. تاریخ را شمسی نمایش می‌دهید و مقدار میلادی را به API می‌فرستید. منطقه‌ی زمانی نمایش هم می‌تواند با منطقه‌ی زمانی خروجی فرق داشته باشد. Datewheel در React و Vue کار می‌کند. [English](README.md)
 
-[سایت](https://spirket.github.io/datewheel/) · [npm](https://www.npmjs.com/package/@spirket/datewheel) · [آزمایشگاه](https://spirket.github.io/datewheel/#play) · [مستندات](https://spirket.github.io/datewheel/fa/) · [تغییرات](https://github.com/spirket/datewheel/blob/main/CHANGELOG.md) · [ثبت issue](https://github.com/spirket/datewheel/issues) · [همه‌ی پکیج‌ها](https://spirket.github.io/fa/packages/)
+[سایت](https://spirket.github.io/datewheel/) · [npm](https://www.npmjs.com/package/@spirket/datewheel) · [آزمایشگاه](https://spirket.github.io/datewheel/#play) · [مستندات](https://spirket.github.io/datewheel/fa/install/) · [تغییرات](https://github.com/spirket/datewheel/blob/main/CHANGELOG.md) · [ثبت issue](https://github.com/spirket/datewheel/issues) · [همه‌ی پکیج‌ها](https://spirket.github.io/fa/packages/)
 
 <a name="install"></a>
 
@@ -148,6 +148,10 @@ const day = useField<string>('day', undefined, { initialValue: '2026-05-08' })
 
 ساعت، زمان محلی با دقت دقیقه است. در حالت پیش‌فرض، پکیج منطقه‌ی زمانی را تبدیل نمی‌کند، timestamp نمی‌خواند و تغییر ساعت تابستانی را حساب نمی‌کند. تاریخ بدون ساعت هم از نیمه‌شب مرورگر عبور نمی‌کند، پس روز جابه‌جا نمی‌شود. برای بازه‌ای که از نیمه‌شب می‌گذرد، از `datetime-range` با تاریخ روز بعد استفاده کنید.
 
+<a name="api"></a>
+
+### مرجع API
+
 - پیش‌فرض `inputCalendar` مقدار `gregory` است. `displayCalendar` و `outputCalendar` در نبود مقدار، تقویم ورودی را می‌گیرند.
 - پیش‌فرض `inputFormat` و `displayFormat` مقدار `yyyy-MM-dd` است و `outputFormat` از ورودی پیروی می‌کند. قالب‌های `yyyy/MM/dd`، `dd/MM/yyyy` و `MM/dd/yyyy` هم پشتیبانی می‌شوند. ترتیب چرخ‌ها به زبان بستگی دارد. ساعت همیشه `HH:mm` است و در datetime بین تاریخ و ساعت حرف T می‌آید.
 - در `v-model` یا کامپوننت کنترل‌شده، تقویم و قالب ورودی و خروجی را یکسان بگذارید. اگر فرق دارند، ورودی را جدا بدهید و خروجی را در ایونت دریافت کنید.
@@ -195,14 +199,24 @@ const theme: Theme = {
 
 <a name="views"></a>
 
-## حالت‌های نمایش و منطقه‌ی زمانی
+## حالت‌های نمایش
 
 - برای جدول ماه `variant="calendar"` و برای چرخ‌ها `wheel` (پیش‌فرض) را بگذارید. در تقویم، Page Up و Page Down ماه را عوض می‌کنند و فلش‌ها روز را. `weekStartsOn` از ۰ (یکشنبه) تا ۶ (شنبه) است.
 - انتخابگر در حالت پیش‌فرض داخل صفحه نمایش داده می‌شود. برای باز شدن با دکمه، `presentation` را `popover`، `bottom-sheet` یا `responsive` بگذارید. حالت `responsive` در عرض کمتر از ۶۴۰ پیکسل از پایین صفحه باز می‌شود. Escape و کلیک روی پس‌زمینه انتخاب را لغو می‌کنند. دکمه مقدار فعلی را نشان می‌دهد، و اگر مقداری نباشد برچسب خود را.
+
+<a name="zones"></a>
+
+### منطقه‌ی زمانی
+
 - برای datetime، منطقه‌ی زمانی را با `inputTimeZone`، `timeZone` (نمایش) و `outputTimeZone` و نام IANA بنویسید. مثلاً با ورودی و خروجی `UTC` و نمایش `Asia/Tehran`، مقدار `2026-01-01T23:15` در صفحه `2026-01-02T02:45` نمایش داده می‌شود و بعد از تایید، همان زمان UTC برمی‌گردد.
 - فقط datetime بین منطقه‌ها تبدیل می‌شود. در حالت time، منطقه فقط روی «اکنون» اثر دارد. مقدار خروجی offset ندارد، پس منطقه را جدا نگه دارید.
 - اگر ساعت محلی به خاطر تغییر ساعت تابستانی وجود نداشته باشد یا دو بار تکرار شود، `disambiguation` تصمیم می‌گیرد: `reject` (پیش‌فرض)، `earlier`، `later` یا `compatible`.
-- برای چرخ‌های ساده‌ی داخل صفحه، نسخه‌ی Lite را از `@spirket/datewheel/react/lite` یا `@spirket/datewheel/vue/lite` همراه با `@spirket/datewheel/lite.css` وارد کنید. این نسخه گزینه‌های `variant`، `presentation`، `weekStartsOn` و منطقه‌ی زمانی را ندارد.
+
+<a name="lite"></a>
+
+### نسخه‌ی Lite
+
+برای چرخ‌های ساده‌ی داخل صفحه، نسخه‌ی Lite را از `@spirket/datewheel/react/lite` یا `@spirket/datewheel/vue/lite` همراه با `@spirket/datewheel/lite.css` وارد کنید. این نسخه گزینه‌های `variant`، `presentation`، `weekStartsOn` و منطقه‌ی زمانی را ندارد.
 
 <a name="spinner"></a>
 
@@ -272,6 +286,6 @@ docker compose run --rm dev sh -c 'apt-get update && apt-get install -y --no-ins
 
 <div dir="rtl">
 
-صفحه‌ی فارسی سایت از همین فایل ساخته می‌شود، پس هر تغییر مستندات را در `README.md` و `README.fa.md` بنویسید.
+صفحه‌های فارسی سایت از همین فایل ساخته می‌شوند، پس هر تغییر مستندات را در `README.md`، `README.fa.md` و `site/guide.html` بنویسید.
 
 </div>

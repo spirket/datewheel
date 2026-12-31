@@ -636,13 +636,30 @@ spirket-packages {
   --sp-hover: #e9efdb; --sp-accent: #956022; --sp-on-accent: #fff; font-weight: 600;
 }
 spirket-packages::part(button) { min-height: 0; }
-.manual { padding: 24px 0 64px; }
-.manual h1 { font-size: clamp(38px, 6vw, 60px); margin: 0 0 16px; }
-.manual .guide { line-height: 1.95; min-width: 0; }
-.manual h3 { font-size: 21px; margin: 32px 0 8px; }
+.manual { padding: 8px 0 64px; }
+.manual h1 { font-size: clamp(34px, 5vw, 52px); margin: 0 0 16px; }
+.manual .guide { line-height: 1.75; }
+.manual:lang(fa) .guide { line-height: 1.95; }
+.manual h2 { font-size: 26px; margin: 36px 0 8px; }
 .manual table { width: 100%; border-collapse: collapse; }
 .manual :is(td, th) { text-align: start; padding: 8px 10px; border-bottom: 1px solid #cad4c0; overflow-wrap: anywhere; }
 .manual li { margin-block: 10px; }
 .manual :is(code) { overflow-wrap: anywhere; }
 .manual pre code { overflow-wrap: normal; }
 .manual aside { max-height: calc(100vh - 48px); overflow: auto; }
+.manual aside nav { display: grid; gap: 2px; }
+.manual aside b { font-size: 13px; color: #56705d; margin-top: 16px; padding-inline: 12px; }
+.manual aside b:first-child { margin-top: 0; }
+.manual aside a { padding: 8px 12px; border-radius: 10px; }
+.manual aside a:hover { background: #eef2e0; }
+.manual aside [aria-current] { background: #dfe9cd; color: #075d34; }
+.next { display: inline-block; margin-top: 40px; font-weight: 650; text-decoration: none; color: #075d34; }
+.directory { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 32px; margin-top: 32px; align-items: start; }
+.directory h3 { font-size: 22px; letter-spacing: -0.03em; margin-bottom: 8px; }
+.directory a { display: block; padding: 10px 0; font-weight: 600; text-decoration: none; border-bottom: 1px solid #cad4c0; }
+@media (max-width: 900px) {
+  .manual .docs { margin-top: 12px; }
+  .manual aside { max-height: none; order: 1; border-top: 1px solid #cad4c0; padding-top: 24px; }
+  .manual aside nav { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .manual aside b { grid-column: 1 / -1; }
+}

@@ -4,7 +4,7 @@
 
 Datewheel is a TypeScript date picker for React and Vue. Choose dates on a calendar or with scrolling wheels. Show Jalali dates in the form, send Gregorian values to your API and set separate time zones for display and output.
 
-[راهنمای فارسی](https://github.com/spirket/datewheel/blob/main/README.fa.md) · [Website](https://spirket.github.io/datewheel/) · [npm](https://www.npmjs.com/package/@spirket/datewheel) · [Playground](https://spirket.github.io/datewheel/#play) · [Documentation](https://spirket.github.io/datewheel/#docs) · [Source](https://github.com/spirket/datewheel) · [Changelog](https://github.com/spirket/datewheel/blob/main/CHANGELOG.md) · [Issues](https://github.com/spirket/datewheel/issues)
+[راهنمای فارسی](https://github.com/spirket/datewheel/blob/main/README.fa.md) · [Website](https://spirket.github.io/datewheel/) · [npm](https://www.npmjs.com/package/@spirket/datewheel) · [Playground](https://spirket.github.io/datewheel/#play) · [Documentation](https://spirket.github.io/datewheel/install/) · [Source](https://github.com/spirket/datewheel) · [Changelog](https://github.com/spirket/datewheel/blob/main/CHANGELOG.md) · [Issues](https://github.com/spirket/datewheel/issues)
 
 [![Tests](https://github.com/spirket/datewheel/actions/workflows/ci.yml/badge.svg)](https://github.com/spirket/datewheel/actions/workflows/ci.yml)
 [![License](https://img.shields.io/badge/license-MIT-14694b)](https://github.com/spirket/datewheel/blob/main/LICENSE)
