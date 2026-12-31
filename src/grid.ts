@@ -1,6 +1,7 @@
 import { dateOf, serialize, type Fields, type CalendarId } from "./core.js";
 import type { Customization, Weekday } from "./custom.js";
 export interface MonthOptions {
+  host: HTMLElement;
   custom: Customization;
   value: Fields;
   page: Fields;
@@ -24,9 +25,14 @@ export function calendarGrid(o: MonthOptions) {
       calendar: o.calendar,
       timeZone: "UTC",
     });
-  const title = format({ month: "long", year: "numeric" }).format(
-    first.toDate("UTC"),
-  );
+  // Persian has its own order here, because Intl puts the year first or adds an era.
+  const heading = (d: typeof first) =>
+    o.calendar === "persian"
+      ? format({ month: "long" }).format(d.toDate("UTC")) +
+        " " +
+        new Intl.NumberFormat(o.locale, { useGrouping: false }).format(d.year)
+      : format({ month: "long", year: "numeric" }).format(d.toDate("UTC"));
+  const title = heading(first);
   const full = format({ dateStyle: "full" });
   const weekday = format({ weekday: "narrow" });
   const number = new Intl.NumberFormat(o.locale);
@@ -51,10 +57,7 @@ export function calendarGrid(o: MonthOptions) {
     // The flex row mirrors the buttons. Keep the chosen glyph from mirroring twice.
     b.dir = "ltr";
     b.textContent = delta < 0 !== o.rtl ? "‹" : "›";
-    b.setAttribute(
-      "aria-label",
-      format({ month: "long", year: "numeric" }).format(next.toDate("UTC")),
-    );
+    b.setAttribute("aria-label", heading(next));
     b.disabled = next.compare(first) === 0;
     b.onclick = () => o.navigate(fields(next));
     return b;
@@ -85,6 +88,7 @@ export function calendarGrid(o: MonthOptions) {
     const key = serialize(fields(d), "date");
     const cell = document.createElement("button");
     cell.type = "button";
+    cell.tabIndex = -1;
     cell.dataset.key = "day" + day;
     if (day === 1) cell.style.gridColumnStart = String(offset + 1);
     const isStart = start === key,
@@ -149,7 +153,7 @@ export function calendarGrid(o: MonthOptions) {
         ArrowDown: 7,
       };
       const month = e.key === "PageUp" ? -1 : e.key === "PageDown" ? 1 : 0;
-      if (!month && !Object.hasOwn(delta, e.key)) return;
+      if (!month && !(e.key in delta)) return;
       e.preventDefault();
       let next = d.add(month ? { months: month } : { days: delta[e.key] });
       for (let i = 0; i < closed.size && closed.has(next.toString()); i++)
@@ -158,6 +162,16 @@ export function calendarGrid(o: MonthOptions) {
     };
     grid.append(cell);
   }
+  // One day takes the Tab key, and the arrow keys reach the others.
+  const days = grid.querySelectorAll("button");
+  const stop = [days[o.page.day - 1], ...days].find((b) => !b.disabled);
+  if (stop) stop.tabIndex = 0;
   root.append(nav, grid);
+  // Slide in from the side of the new month.
+  const month = o.page.year * 13 + o.page.month;
+  const last =
+    o.host.querySelector<HTMLElement>(".sdw-grid")?.dataset.month ?? month;
+  root.dataset.month = String(month);
+  if (+last !== month) root.dataset.turn = month > +last ? "next" : "prev";
   return root;
 }

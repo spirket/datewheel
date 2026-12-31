@@ -82,7 +82,11 @@ export function spinner(
       aria();
       commit(current);
     }
-    if (position === target || reduce() || Math.abs(position - target) > 10 * step) {
+    if (
+      position === target ||
+      reduce() ||
+      Math.abs(position - target) > 10 * step
+    ) {
       if (frame) cancelAnimationFrame(frame);
       frame = 0;
       position = target;
@@ -105,7 +109,7 @@ export function spinner(
       Home: min,
       End: max,
     };
-    if (Object.hasOwn(keys, e.key)) {
+    if (e.key in keys) {
       e.preventDefault();
       move(keys[e.key]);
     }
@@ -133,14 +137,15 @@ export function spinner(
     time = 0,
     speed = 0,
     base = 0,
-    dragging = false;
-  const row = () => node.clientHeight / 5;
+    dragging = false,
+    row = 0;
   node.onpointerdown = (e) => {
     if (!e.isPrimary || e.button !== 0) return;
     node.setPointerCapture(e.pointerId);
     if (frame) cancelAnimationFrame(frame);
     frame = 0;
     dragging = true;
+    row = node.clientHeight / 5;
     onMoving?.(true);
     base = position;
     start = last = e.clientY;
@@ -152,7 +157,7 @@ export function spinner(
     speed = (last - e.clientY) / Math.max(8, e.timeStamp - time);
     last = e.clientY;
     time = e.timeStamp;
-    const v = base + ((start - last) / row()) * step;
+    const v = base + ((start - last) / row) * step;
     position = wrap ? v : normalize(v);
     paint();
   };
@@ -171,8 +176,8 @@ export function spinner(
         : Math.max(-180, Math.min(180, speed * 85));
     const delta =
       Math.abs(movement) < 5
-        ? (e.clientY - node.getBoundingClientRect().top) / row() - 2.5
-        : (movement + momentum) / row();
+        ? (e.clientY - node.getBoundingClientRect().top) / row - 2.5
+        : (movement + momentum) / row;
     move(min + Math.round((base - min) / step + delta) * step);
   };
   return node;

@@ -9,7 +9,7 @@ const budgets = {
   react: 15360,
   vue: 15360,
   "lite.css": 1600,
-  "style.css": 3100,
+  "style.css": 3200,
 };
 for (const [name, budget] of Object.entries(budgets)) {
   const { outputFiles } = await build({

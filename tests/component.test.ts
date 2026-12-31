@@ -515,3 +515,42 @@ test("range shortcuts are inclusive, keep output format and respect disabled dat
     calendarControls({ presets: [{ label: "invalid", days: 0 }] }),
   );
 });
+
+test("one day takes Tab, Persian months read in order and the trigger shows the value", async () => {
+  const extras = await import("../dist/extras.js");
+  const host = create();
+  const props = {
+    value: "2025-03-21",
+    variant: "calendar" as const,
+    presentation: "popover" as const,
+    locale: "fa",
+    displayCalendar: "persian" as const,
+  };
+  const update = mount(host, props, extras);
+  const caption = () => host.querySelector(".sdw-nav strong")!.textContent;
+  const stops = () =>
+    [...host.querySelectorAll<HTMLElement>(".sdw-cell")]
+      .filter((cell) => cell.tabIndex === 0)
+      .map((cell) => cell.dataset.key);
+  assert.equal(caption(), "فروردین ۱۴۰۴");
+  assert.deepEqual(stops(), ["day1"]);
+  const trigger = host.querySelector<HTMLElement>(".sdw-trigger")!;
+  assert.equal(trigger.textContent, "۱ فروردین ۱۴۰۴");
+  assert.equal(trigger.title, "انتخاب تاریخ");
+  const turn = () => host.querySelector<HTMLElement>(".sdw-grid")!.dataset.turn;
+  assert.equal(turn(), undefined);
+  host.querySelector<HTMLElement>("[data-key=next]")!.click();
+  assert.equal(caption(), "اردیبهشت ۱۴۰۴");
+  assert.equal(turn(), "next");
+  host.querySelector<HTMLElement>("[data-key=day10]")!.click();
+  assert.equal(turn(), undefined);
+  assert.deepEqual(stops(), ["day10"]);
+  // The draft doesn't change what the trigger shows.
+  assert.equal(trigger.textContent, "۱ فروردین ۱۴۰۴");
+  update({ ...props, value: "2025-04-30", disabledDates: ["2025-04-30"] });
+  assert.equal(trigger.textContent, "۱۰ اردیبهشت ۱۴۰۴");
+  assert.deepEqual(stops(), ["day1"]);
+  update({ ...props, value: undefined });
+  assert.equal(trigger.textContent, "انتخاب تاریخ");
+  update.destroy();
+});
